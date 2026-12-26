@@ -38,11 +38,16 @@ test("automatic diamond rechecks heads, recovers and stops on policy change", as
     await open(url);
     const refresh = page.getByRole("button", { name: "Refresh", exact: true });
     await refresh.click();
-    // Refresh can change the plan version used by the policy dialog.
-    await expect(refresh).toBeVisible();
+    // Refresh and dependency review finish independently. Opening the dialog
+    // before both results arrive invalidates its captured plan version.
+    const stream = page.locator(".task-overview summary").filter({ hasText: "Stream CSV" });
+    await expect(stream).toContainText("Contract tests · failed");
+    const plan = page.locator(".merge-policy");
+    await expect(plan).toHaveAttribute("data-plan-status", "ready");
 
     const policy = page.getByLabel("Merges for this task");
     async function change(auto: boolean) {
+      await expect(plan).toHaveAttribute("data-plan-status", "ready");
       await policy.selectOption(auto ? "automatic" : "manual");
       await page
         .getByRole("button", { name: auto ? "Change policy" : "Stop and clear approval" })
@@ -112,7 +117,9 @@ test("automatic diamond rechecks heads, recovers and stops on policy change", as
     await change(false);
     update("web", 99, { headRefOid: "c".repeat(40), results: ["SUCCESS", "SUCCESS", "SUCCESS"] });
     await refresh.click();
-    await expect(page.getByText(/Waiting for an approved delivery plan/).first()).toBeVisible();
+    const release = page.locator(".task-overview summary").filter({ hasText: "Enable export" });
+    await expect(release).toContainText("acme/web #99 · cccccccc");
+    await expect(release).toContainText("Waiting for an approved delivery plan");
     await change(true);
     expect(writes()).toHaveLength(3);
     await approve();

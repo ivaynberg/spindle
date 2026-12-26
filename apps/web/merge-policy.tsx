@@ -39,7 +39,7 @@ export function MergePolicy({
     return () => element?.close();
   }, [mode]);
   return (
-    <div className="delivery-note merge-policy">
+    <div className="delivery-note merge-policy" data-plan-status={plan.status}>
       <div className="task-summary">
         <label htmlFor="merge-policy">Merges for this task</label>
         <select
