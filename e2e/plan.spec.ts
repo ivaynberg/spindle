@@ -22,6 +22,7 @@ test("answer delivery without reopening, inspect and approve from palette", asyn
     await expect(page.locator("article")).toContainText("Approved revision 1");
     await expect(page.locator("#order-heading")).toBeFocused();
     await page.goto(new URL(`/task/${task}`, url).href);
+    await expect(page.getByRole("link", { name: /Delivery conversation/ })).toBeVisible();
     await page.keyboard.press("ControlOrMeta+k");
     await page.getByRole("combobox", { name: "Search commands" }).fill("Open delivery");
     await expect(page.getByRole("option", { name: /Open delivery/ })).toBeVisible();

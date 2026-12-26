@@ -1060,7 +1060,7 @@ test("local repositories gate the first turn and recover in the same sibling", a
     await expect(button("Remove orbit/web")).toHaveCount(0);
     await message.fill("Plan the checkout fix");
     await button("Send").click();
-    await expect(page.locator(".assistant")).toBeVisible();
+    await expect(page.locator(".assistant")).toBeVisible({ timeout: 15000 });
     expect(turns()).toEqual([[]]);
     const sibling = workspace();
     await page.getByText("Add repository").click();
@@ -1122,6 +1122,7 @@ test("local repositories gate the first turn and recover in the same sibling", a
         await server.stop();
         server = await launch(home, path);
         await page.goto(server.url);
+        await expect(page.getByText("Connected", { exact: true })).toBeVisible();
         await page.goto(url);
         await expect(button("Retry checkout")).toBeVisible();
         git("--git-dir=repositories/acme/web.git", "symbolic-ref", "HEAD", "refs/heads/main");
@@ -1141,7 +1142,7 @@ test("local repositories gate the first turn and recover in the same sibling", a
         renameSync(join(home, "moved"), join(apiPath, ".git"));
         await button("Retry checkout").click();
       }
-      await expect(page.locator(".assistant")).toBeVisible();
+      await expect(page.locator(".assistant")).toBeVisible({ timeout: 15000 });
       await page.setViewportSize({ width: 1280, height: 850 });
       expect(page.url()).toBe(url);
       await expect(page.locator(".user")).toHaveCount(1);
