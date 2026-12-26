@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { openSession } from "./session";
 
 test("batched PR signals, polling settings, drafts and retry", async ({ page }) => {
   test.setTimeout(60000);
@@ -19,7 +20,7 @@ test("batched PR signals, polling settings, drafts and retry", async ({ page }) 
       execFileSync("git", args, { cwd: checkout, encoding: "utf8" });
     const initialHead = git("rev-parse", "HEAD");
     const before = git("status", "--porcelain");
-    await page.goto(url);
+    await openSession(page, url);
     await page.goto(new URL(`/thread/${id}`, url).href);
     const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
     await click("Settings");

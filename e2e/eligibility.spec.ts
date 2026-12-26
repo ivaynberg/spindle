@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { openSession } from "./session";
 
 test("current evidence gates only affected branches and never publishes", async ({ page }) => {
   const child = spawn(
@@ -21,7 +22,7 @@ test("current evidence gates only affected branches and never publishes", async 
       );
       writeFileSync(file, JSON.stringify(rows));
     }
-    await page.goto(url);
+    await openSession(page, url);
     await page.goto(new URL(`/task/${task}`, url).href);
     const refresh = page.getByRole("button", { name: "Refresh", exact: true });
     await refresh.click();

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { installProviders } from "./providers";
+import { openSession } from "./session";
 
 async function launch(home: string, path = process.env.PATH, owners = "", direct = false) {
   const child = spawn(
@@ -621,8 +622,7 @@ test("model discovery, stale results, recovery and pinned resume", async ({ page
     await server.stop();
     server = await launch(home, path);
     const fresh = await context.newPage();
-    await fresh.goto(server.url);
-    await expect(fresh.getByText("Connected", { exact: true })).toBeVisible();
+    await openSession(fresh, server.url);
     await fresh.goto(thread);
     await expect(fresh.locator(".assistant")).toContainText("Started opus");
     await fresh.getByRole("textbox", { name: "Message", exact: true }).fill("Continue");
@@ -734,7 +734,7 @@ test("automatic titles run alongside the first turn and respect edits across res
     await server.stop();
     server = await launch(home, path);
     const fresh = await context.newPage();
-    await fresh.goto(server.url);
+    await openSession(fresh, server.url);
     await fresh.goto(url);
     await expect(fresh.locator("header .truncate")).toHaveText("Test payment retries");
     await expect(fresh.locator(".task-name")).toHaveText("Prevent duplicate orders");
@@ -850,7 +850,7 @@ test("two pending names claim distinct suffixes once and retain them after resta
     await server.stop();
     server = await launch(home, path);
     const fresh = await context.newPage();
-    await fresh.goto(server.url);
+    await openSession(fresh, server.url);
     for (const [i, url] of urls.entries()) {
       await fresh.goto(url);
       await expect(fresh.locator(".task-name")).toHaveText(names[i]);
@@ -1121,8 +1121,7 @@ test("local repositories gate the first turn and recover in the same sibling", a
       if (retry) {
         await server.stop();
         server = await launch(home, path);
-        await page.goto(server.url);
-        await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+        await openSession(page, server.url);
         await page.goto(url);
         await expect(button("Retry checkout")).toBeVisible();
         git("--git-dir=repositories/acme/web.git", "symbolic-ref", "HEAD", "refs/heads/main");
@@ -1981,8 +1980,7 @@ test("restart during stop waits for the stubborn provider and never replays the 
     await page.goto("about:blank");
     await server.stop("SIGKILL");
     server = await start();
-    await page.goto(server.url);
-    await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+    await openSession(page, server.url);
     await page.goto(url);
     await expect(page.getByText(/Stopped by you/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Send queued messages" })).toBeEnabled();
@@ -2038,7 +2036,7 @@ test("Claude modes preserve the draft, confirm live switches, retry and resume",
     const thread = new URL(page.url()).pathname;
     await server.stop();
     server = await launch(home, path);
-    await page.goto(server.url);
+    await openSession(page, server.url);
     await page.goto(new URL(thread, server.url).href);
     await expect(picker).toHaveValue("acceptEdits");
     simulate("show-mode");

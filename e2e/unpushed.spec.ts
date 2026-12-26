@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { openSession } from "./session";
 
 test("Unpushed pins a draft across first push and recovers from cached GitHub tracking", async ({
   page,
@@ -30,7 +31,7 @@ test("Unpushed pins a draft across first push and recovers from cached GitHub tr
     const web = checkout("web");
     const first = git(web, "rev-parse", "HEAD");
     const base = git(web, "rev-parse", "HEAD^");
-    await page.goto(url);
+    await openSession(page, url);
     await page.goto(new URL(`/thread/${id}`, url).href);
     await button("Review changes").click();
     const status = page.locator(".baselines .push-review").filter({ hasText: "acme/web" });

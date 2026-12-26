@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { openSession } from "./session";
 
 test("task pull requests survive a lost creation reply and keep follow-up identity", async ({
   page,
@@ -16,7 +17,7 @@ test("task pull requests survive a lost creation reply and keep follow-up identi
   try {
     const [data] = await once(child.stdout, "data");
     const { url, id, home, task } = JSON.parse(String(data));
-    await page.goto(url);
+    await openSession(page, url);
     await page.goto(new URL(`/thread/${id}`, url).href);
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     const pulls = page.locator(".pulls");

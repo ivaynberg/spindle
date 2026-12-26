@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { openSession } from "./session";
 
 test("review one shared branch, reject a stale push and check a lost reply", async ({ page }) => {
   test.setTimeout(60000);
@@ -12,7 +13,7 @@ test("review one shared branch, reject a stale push and check a lost reply", asy
   try {
     const [data] = await once(child.stdout, "data");
     const { home, id, url, task } = JSON.parse(String(data));
-    await page.goto(url);
+    await openSession(page, url);
     await page.goto(new URL(`/thread/${id}`, url).href);
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     await button("Push acme/web").click();

@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { openSession } from "./session";
 
 test("automatic diamond rechecks heads, recovers and stops on policy change", async ({ page }) => {
   const port = "14865";
@@ -29,7 +30,7 @@ test("automatic diamond rechecks heads, recovers and stops on policy change", as
     await exited;
   };
   async function open(link: string) {
-    await page.goto(link);
+    await openSession(page, link);
     await page.goto(new URL("/task/" + task, link).href);
   }
   try {

@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { existsSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { openSession } from "./session";
 
 for (const queued of [false, true]) {
   test(`manual merge survives interrupted submission · queued=${queued}`, async ({ page }) => {
@@ -30,7 +31,7 @@ for (const queued of [false, true]) {
       await exited;
     };
     async function open(link: string) {
-      await page.goto(link);
+      await openSession(page, link);
       await page.goto(new URL("/task/" + task, link).href);
     }
     try {

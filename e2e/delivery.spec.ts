@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { openSession } from "./session";
 
 test("waiting for delivery opens the overview and starts a standard sibling only on send", async ({
   page,
@@ -22,7 +23,7 @@ test("waiting for delivery opens the overview and starts a standard sibling only
   );
   try {
     const { url, id, task, home } = JSON.parse(String((await once(child.stdout, "data"))[0]));
-    await page.goto(url);
+    await openSession(page, url);
     await page.goto(new URL(`/thread/${id}`, url).href);
     const click = (name: string) =>
       page.getByRole("button", { name, exact: true }).click({ timeout: 6000 });
