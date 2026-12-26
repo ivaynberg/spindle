@@ -12,7 +12,7 @@
     "@spindle/settings": "workspace:*",
     "@spindle/ui-primitives": "workspace:*",
     "@tanstack/react-query": "5.108.9",
-    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-router": "1.172.1",
     "@trpc/client": "11.37.2",
     "lucide-react": "1.95.0",
     "react": "19.3.1",
