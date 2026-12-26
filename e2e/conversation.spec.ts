@@ -324,8 +324,18 @@ test("completed activity folds under the elapsed header and reopens with the key
     await expect(activity.locator(".activity-sweep")).toHaveCSS("display", "none");
     await expect(activity.locator(".lucide-brain").first()).toBeVisible();
     const group = activity.getByRole("button");
-    await expect(group).toContainText("Reading conversation");
-    await expect(activity.locator(".live-label")).toHaveCSS("animation-name", "none");
+    // A simulated tool runs for 280 ms. Sample the live label and its reduced-motion
+    // style in the same frame so assertion backoff cannot skip the whole call.
+    const animation = await page.waitForFunction(
+      () => {
+        const label = document.querySelector(".activity button .live-label");
+        if (label?.textContent === "Reading conversation")
+          return getComputedStyle(label).animationName;
+      },
+      undefined,
+      { timeout: 5000 },
+    );
+    expect(await animation.jsonValue()).toBe("none");
     await group.press("Enter");
     await expect(activity.locator("summary")).toHaveCount(3);
     await expect(group).toHaveAttribute("aria-expanded", "true");
