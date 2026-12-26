@@ -615,12 +615,16 @@ test("model discovery, stale results, recovery and pinned resume", async ({ page
     await expect(model).toHaveValue("opus");
     await send.click();
     await expect(page.locator(".assistant")).toContainText("Started opus");
+    // The reply can render before the provider has finished and saved the turn.
+    await expect(send).toBeVisible();
     const thread = page.url();
     await server.stop();
     server = await launch(home, path);
     const fresh = await context.newPage();
     await fresh.goto(server.url);
+    await expect(fresh.getByText("Connected", { exact: true })).toBeVisible();
     await fresh.goto(thread);
+    await expect(fresh.locator(".assistant")).toContainText("Started opus");
     await fresh.getByRole("textbox", { name: "Message", exact: true }).fill("Continue");
     await fresh.getByRole("button", { name: "Send", exact: true }).click();
     await expect(fresh.locator(".assistant").last()).toContainText("Resumed claude-opus-4-5");
