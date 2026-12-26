@@ -1,0 +1,4 @@
+CREATE TABLE delivery_plans(
+ task TEXT PRIMARY KEY REFERENCES tasks(id) ON DELETE CASCADE,
+ snapshot TEXT NOT NULL
+);

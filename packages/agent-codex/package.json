@@ -1,0 +1,11 @@
+{
+  "name": "@spindle/agent-codex",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/agent-process": "workspace:*",
+    "@spindle/session-recovery": "workspace:*"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@spindle/github-push",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/api-contracts": "workspace:*",
+    "@spindle/local-git": "workspace:*",
+    "@spindle/repo-catalog": "workspace:*"
+  }
+}

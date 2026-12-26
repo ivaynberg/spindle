@@ -1,0 +1,13 @@
+{
+  "name": "@spindle/thread-lifecycle",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/conversation-store": "workspace:*",
+    "@spindle/local-git": "workspace:*",
+    "@spindle/workspace-bridge": "workspace:*",
+    "@spindle/workspace-inspection": "workspace:*"
+  }
+}

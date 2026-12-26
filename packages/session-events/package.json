@@ -1,0 +1,10 @@
+{
+  "name": "@spindle/session-events",
+  "private": true,
+  "type": "module",
+  "layer": "domain",
+  "exports": "./index.ts",
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

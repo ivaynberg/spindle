@@ -1,0 +1,7 @@
+{
+  "name": "@spindle/diff-lines",
+  "private": true,
+  "type": "module",
+  "layer": "domain",
+  "exports": "./index.ts"
+}

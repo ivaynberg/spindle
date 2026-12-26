@@ -1,0 +1,7 @@
+{
+  "name": "@spindle/git-transport",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts"
+}

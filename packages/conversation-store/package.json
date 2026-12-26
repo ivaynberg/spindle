@@ -1,0 +1,15 @@
+{
+  "name": "@spindle/conversation-store",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/assignments": "workspace:*",
+    "@spindle/conversation": "workspace:*",
+    "@spindle/delivery": "workspace:*",
+    "@spindle/session-events": "workspace:*",
+    "@spindle/settings": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  }
+}

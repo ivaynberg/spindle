@@ -1,0 +1,10 @@
+{
+  "name": "@spindle/session-recovery",
+  "private": true,
+  "type": "module",
+  "layer": "domain",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/session-events": "workspace:*"
+  }
+}

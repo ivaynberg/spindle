@@ -1,0 +1,7 @@
+{
+  "name": "@spindle/settings",
+  "private": true,
+  "type": "module",
+  "layer": "domain",
+  "exports": "./index.ts"
+}

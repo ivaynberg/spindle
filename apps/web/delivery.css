@@ -1,0 +1,63 @@
+.delivery-plan {
+  padding: 15px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.delivery-plan h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 12px 0 2px;
+}
+.delivery-plan small,
+.delivery-feed small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.delivery-plan button {
+  width: 100%;
+  margin: 10px 0;
+}
+.delivery-plan a,
+.delivery-feed a {
+  color: var(--accent);
+}
+.plan-row {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.plan-row strong {
+  display: block;
+}
+.delivery-graph {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: auto;
+}
+.delivery-feed {
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.delivery-feed textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  margin: 8px 0;
+}
+.delivery-feed button {
+  margin: 10px 10px 0 0;
+}
+.delivery-feed [role="status"] {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 12px;
+}
+.delivery-feed textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,104 @@
+.palette {
+  margin: auto;
+  width: min(620px, 96vw);
+  max-width: none;
+  max-height: 94dvh;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 20px 80px #14112835;
+}
+.palette::backdrop {
+  background: #15142950;
+  backdrop-filter: blur(3px);
+}
+.palette-field,
+.palette-filters,
+.palette footer,
+:where(:is(#choices, #prompt-options)) button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.palette-field {
+  padding: 14px 18px;
+  font-size: 16px;
+}
+.palette-field input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.palette button {
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.palette-field button {
+  border: 1px solid var(--line);
+}
+.palette-filters {
+  padding: 0 10px 10px;
+  border-bottom: 1px solid var(--line);
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.palette [aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--tint);
+}
+.palette button:hover:not([aria-selected="true"]) {
+  background: var(--hover);
+}
+
+:is(#choices, #prompt-options) {
+  max-height: min(310px, 50dvh);
+  overflow: auto;
+  padding: 8px 10px;
+}
+:is(#choices, #prompt-options) button {
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  padding: 10px 12px;
+}
+:is(#choices, #prompt-options) span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:is(#choices, #prompt-options) small {
+  display: block;
+  font-size: 12px;
+}
+:is(#choices, #prompt-options) button[aria-selected="true"] {
+  background: var(--tint);
+  box-shadow: inset 3px 0 var(--accent);
+}
+:is(#choices, #prompt-options) button:after {
+  content: "↵";
+  color: var(--accent);
+  opacity: 0;
+}
+:is(#choices, #prompt-options) [aria-selected="true"]:after {
+  opacity: 1;
+}
+:is(#choices, #prompt-options) mark {
+  background: #ffe294;
+  color: #402b00;
+}
+.palette footer,
+.palette p {
+  padding: 12px 18px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.palette footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}

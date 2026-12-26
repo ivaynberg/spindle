@@ -1,0 +1,9 @@
+{
+  "name": "@spindle/server",
+  "private": true,
+  "type": "module",
+  "layer": "app",
+  "dependencies": {
+    "@spindle/api-server": "workspace:*"
+  }
+}

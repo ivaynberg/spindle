@@ -1,0 +1,24 @@
+{
+  "name": "@spindle/api-server",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/agent-process": "workspace:*",
+    "@spindle/api-contracts": "workspace:*",
+    "@spindle/automatic-titles": "workspace:*",
+    "@spindle/conversation-store": "workspace:*",
+    "@spindle/delivery": "workspace:*",
+    "@spindle/github-push": "workspace:*",
+    "@spindle/thread-lifecycle": "workspace:*",
+    "@spindle/turn-runner": "workspace:*",
+    "@spindle/workspace-bridge": "workspace:*",
+    "@trpc/server": "11.37.2",
+    "express": "5.3.0",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

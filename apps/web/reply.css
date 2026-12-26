@@ -1,0 +1,86 @@
+.reply {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.reply :where(p, ul, ol, pre, blockquote, hr, .reply-table) + * {
+  margin-top: 0.75em;
+}
+.reply :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 1.06em;
+  font-weight: 650;
+  letter-spacing: normal;
+  color: inherit;
+  text-transform: none;
+  line-height: 1.35;
+  margin: 1.2em 0 0.45em;
+}
+.reply h1 {
+  font-size: 1.4em;
+}
+.reply h2 {
+  font-size: 1.22em;
+}
+.reply > :first-child {
+  margin-top: 0;
+}
+.reply ul {
+  list-style: disc;
+}
+.reply ol {
+  list-style: decimal;
+}
+.reply :is(ul, ol) {
+  padding-left: 1.6em;
+}
+.reply li + li,
+.reply li :is(ul, ol) {
+  margin-top: 0.22em;
+}
+.reply .task-list-item {
+  list-style: none;
+}
+.reply a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.reply blockquote {
+  padding-left: 1em;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+.reply code {
+  font-size: 0.9em;
+}
+.reply :not(pre) > code {
+  background: var(--hover);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+}
+.reply pre,
+.reply-table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.reply pre {
+  padding: 0.85em 1em;
+  background: var(--panel);
+  white-space: pre;
+}
+.reply table {
+  width: 100%;
+  overflow-wrap: normal;
+  text-align: left;
+}
+.reply th {
+  background: var(--panel);
+}
+.reply :is(th, td) {
+  padding: 0.4em 0.75em;
+  border-bottom: 1px solid var(--line);
+}
+.reply hr {
+  border-color: var(--line);
+}

@@ -1,0 +1,4 @@
+ALTER TABLE tasks ADD COLUMN completed_at INTEGER;
+ALTER TABLE tasks ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE archive_policy(days INTEGER, revision INTEGER NOT NULL);
+INSERT INTO archive_policy VALUES(NULL,0);

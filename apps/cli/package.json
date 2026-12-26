@@ -1,0 +1,9 @@
+{
+  "name": "@spindle/cli",
+  "private": true,
+  "type": "module",
+  "layer": "app",
+  "dependencies": {
+    "tsx": "4.23.16"
+  }
+}

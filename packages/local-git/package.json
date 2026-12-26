@@ -1,0 +1,10 @@
+{
+  "name": "@spindle/local-git",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/repo-catalog": "workspace:*"
+  }
+}

@@ -1,0 +1,142 @@
+.assignment-row > div {
+  flex: 1;
+  min-width: min(100%, 165px);
+}
+.assignment-panel details,
+.assignment-panel label,
+.assignment-panel small,
+.assignment-panel select {
+  display: block;
+  margin: 8px 0;
+}
+.assignment-card {
+  margin: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.assignment-card > div {
+  padding: 13px 16px;
+}
+.assignment-card > div + div {
+  border-top: 1px solid var(--line);
+}
+.assignment-card p,
+.assignment-card small,
+.assignment-panel small {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.assignment-card p[role="alert"] {
+  color: var(--gold);
+}
+.assignment-head,
+.assignment-actions,
+.assignment-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.assignment-head {
+  background: var(--panel);
+}
+.assignment-actions {
+  justify-content: flex-end;
+  margin-top: 9px;
+}
+.assignment-card a,
+.assignment-card summary,
+.assignment-panel summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 550;
+}
+.assignment-card button,
+.assignment-panel button {
+  white-space: normal;
+  height: auto;
+  min-height: 34px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.assignment-card input:not([type="radio"]),
+.assignment-card select,
+.assignment-panel select,
+.assignment-policy select {
+  max-width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.assignment-card input:not([type="radio"]),
+.assignment-card label:not(.assignment-row) {
+  display: block;
+  width: 100%;
+  margin-block: 7px;
+}
+.assignment-card input[type="radio"] {
+  accent-color: var(--action);
+  margin-right: 8px;
+}
+.assignment-card label.assignment-row {
+  margin-top: 12px;
+}
+.assignment-panel {
+  padding: 0 20px;
+  overflow-wrap: anywhere;
+}
+.assignment-panel a {
+  margin: 3px 0;
+  padding: 5px 0;
+  color: var(--accent);
+}
+.assignment-options {
+  display: grid;
+  max-height: 210px;
+  overflow: auto;
+}
+.assignment-options button {
+  justify-content: start;
+}
+.assignment-policy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.assignment-card fieldset {
+  min-width: 0;
+}
+.assignment-card pre {
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 13px;
+  background: var(--panel);
+  padding: 10px;
+}
+
+.assignment-card label:not(.assignment-row) select {
+  display: block;
+  margin-top: 6px;
+}
+.assignment-notice {
+  border-left: 3px solid var(--accent);
+  padding: 5px 12px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.assignment-notice p {
+  white-space: pre-wrap;
+}
+.assignment-head h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

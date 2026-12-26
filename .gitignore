@@ -1,0 +1,35 @@
+node_modules/
+.yarn/install-state.gz
+.yarn/cache/
+.yarn/unplugged/
+dist/
+coverage/
+
+test-results/
+playwright-report/
+
+# Local metadata and review captures
+.DS_Store
+/docs/reviews/**/*.png
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local Spindle data and SQLite sidecars
+.spindle/
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+
+# Local feature walkthroughs
+walkthroughs/

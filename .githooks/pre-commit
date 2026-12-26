@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+export PATH="$PWD/node_modules/.bin:$PATH"
+if [ ! -x node_modules/.bin/lint-staged ] || [ ! -x node_modules/.bin/biome ]; then
+  echo "Spindle: install development dependencies with yarn install before committing." >&2
+  exit 1
+fi
+exec node_modules/.bin/lint-staged

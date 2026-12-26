@@ -1,0 +1,233 @@
+.task-overview {
+  overflow: auto;
+  flex: 1;
+  padding: 20px clamp(14px, 4vw, 46px);
+  container-type: inline-size;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.task-overview > div {
+  max-width: 770px;
+  margin: auto;
+}
+.task-overview h2,
+.task-summary,
+.task-event,
+.task-overview a,
+.task-overview summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.task-complete {
+  color: var(--green);
+}
+.task-summary {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+.delivery-note {
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+  margin-top: 14px;
+}
+.task-overview h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 20px 0 6px;
+}
+.task-overview h2 button {
+  margin-left: auto;
+}
+.task-overview a,
+.task-overview summary {
+  border-top: 1px solid var(--line);
+  padding: 10px 4px;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.task-overview :is(a, summary):hover {
+  background: var(--panel);
+}
+.task-overview :is(a, summary) span {
+  flex: 1;
+}
+.task-overview small,
+.task-overview time {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.task-overview details p {
+  padding: 0 0 10px 30px;
+}
+.task-event {
+  padding: 5px 0;
+  font-size: 13px;
+}
+.task-event time {
+  flex: none;
+}
+.task-overview [data-pr="Open"],
+.task-overview [data-pr="Closed"] {
+  color: var(--gold);
+}
+.task-overview [data-pr="Queued"] {
+  color: var(--accent);
+}
+.task-overview [data-pr="Merged"] {
+  color: var(--green);
+}
+@container (max-width: 390px) {
+  .task-overview a time {
+    display: none;
+  }
+  .task-event {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+  }
+}
+nav .delivery a,
+nav a.delivery-question {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  font-size: 14px;
+}
+.delivery small,
+.delivery-question small {
+  font-size: 12px;
+  white-space: normal;
+}
+@media (max-width: 620px) {
+  nav .delivery {
+    display: flex;
+    align-items: center;
+  }
+  nav .delivery h3 {
+    display: flex;
+    gap: 6px;
+    margin: 0 6px;
+  }
+  nav .delivery a,
+  nav a.delivery-question {
+    width: 160px;
+  }
+}
+small.readiness[data-blocked="true"] {
+  color: var(--gold);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+small.readiness[data-blocked="false"] {
+  color: var(--green);
+}
+.recovery dialog {
+  margin: auto;
+  width: min(480px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 22px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 80px #14112835;
+  overflow-wrap: anywhere;
+}
+.recovery dialog::backdrop {
+  background: #15142955;
+}
+.recovery dialog h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.recovery dialog p,
+.recovery label {
+  display: block;
+  margin: 12px 0;
+}
+.task-overview .recovery button {
+  margin: 8px 6px 0 0;
+}
+.recovery select {
+  width: 100%;
+  background: var(--panel);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 6px 0;
+}
+.merge-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 4px 12px;
+}
+.task-overview .attempt summary {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 4px 4px 10px 30px;
+  border: 0;
+}
+.merge-dialog {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: auto;
+  width: min(430px, 94vw);
+  padding: 22px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 20px 80px #14112835;
+}
+.merge-dialog::backdrop {
+  background: #15142955;
+  backdrop-filter: blur(3px);
+}
+.task-overview .merge-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 19px;
+}
+.merge-dialog > div {
+  padding: 12px;
+  background: var(--panel);
+  border-radius: 9px;
+}
+.task-overview .merge-dialog > p {
+  color: var(--muted);
+  margin: 14px 0;
+}
+.merge-dialog footer {
+  justify-content: flex-end;
+}
+.merge-policy select {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.merge-policy [role="status"] {
+  margin: 6px 0;
+}
+.merge-policy footer {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.merge-policy select:disabled {
+  opacity: 0.5;
+}
+@container (max-width: 390px) {
+  .task-overview a:has(.thread-status) {
+    display: grid;
+    grid-template-columns: 17px minmax(0, 1fr);
+    gap: 2px 9px;
+  }
+  .task-overview .thread-status {
+    grid-column: 2;
+  }
+}

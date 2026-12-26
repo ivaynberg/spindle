@@ -1,0 +1,12 @@
+{
+  "name": "@spindle/workspace-bridge",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/git-transport": "workspace:*",
+    "@spindle/local-git": "workspace:*",
+    "@spindle/repo-catalog": "workspace:*"
+  }
+}

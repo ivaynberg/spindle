@@ -1,0 +1,62 @@
+.attachments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 6px;
+  max-height: 150px;
+  overflow: auto;
+  margin-bottom: 10px;
+}
+.attachment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px;
+  background: var(--panel);
+  font-size: 13px;
+  min-width: 0;
+}
+.attachment img {
+  width: 32px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.attachment span {
+  min-width: 0;
+  flex: 1;
+}
+.attachment bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attachment small {
+  display: block;
+  font-size: 12px;
+  white-space: normal;
+}
+.attachment[data-error="true"] small {
+  color: var(--gold);
+}
+.attachment button {
+  padding: 4px;
+}
+@container (max-width: 280px) {
+  .attach-label {
+    display: none;
+  }
+}
+@media (max-width: 620px) and (max-height: 800px) {
+  section:has(form .attachments) {
+    overflow-y: auto;
+  }
+  section:has(form .attachments) .empty {
+    display: none;
+  }
+  section:has(.empty) form .attachments {
+    max-height: clamp(72px, calc(100dvh - 610px), 150px);
+  }
+}

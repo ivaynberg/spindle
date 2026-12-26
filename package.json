@@ -1,0 +1,47 @@
+{
+  "name": "spindle",
+  "license": "Apache-2.0",
+  "private": true,
+  "packageManager": "yarn@4.19.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "hooks:install": "git config --local core.hooksPath .githooks",
+    "format": "biome format --write .",
+    "lint": "biome lint --error-on-warnings .",
+    "check": "biome check --error-on-warnings .",
+    "precommit": "lint-staged",
+    "build": "vite build apps/web --config tools/vite.config.mjs",
+    "spindle": "tsx apps/cli/index.ts",
+    "dev": "node tools/dev.mjs",
+    "start": "yarn build && yarn spindle serve",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run packages apps",
+    "smoke": "yarn build && playwright test",
+    "boundaries": "node tools/boundaries.mjs",
+    "verify": "yarn boundaries && yarn typecheck && yarn check && yarn test && yarn smoke"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/express": "5.0.6",
+    "@types/node": "^24",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/ws": "8.18.2",
+    "lint-staged": "17.7.1",
+    "tsx": "4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,html}": [
+      "biome format --write --no-errors-on-unmatched",
+      "biome check --error-on-warnings --no-errors-on-unmatched"
+    ]
+  }
+}

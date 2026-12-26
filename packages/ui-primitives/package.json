@@ -1,0 +1,11 @@
+{
+  "name": "@spindle/ui-primitives",
+  "private": true,
+  "type": "module",
+  "layer": "ui",
+  "exports": "./index.tsx",
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "react": "19.3.1"
+  }
+}

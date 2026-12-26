@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+task=${GIT_NAMESPACE:?}
+unset GIT_NAMESPACE
+while read -r old new ref; do
+  case "$ref" in
+    refs/heads/*) ;;
+    *) echo "Only task branches may be published" >&2; exit 1;;
+  esac
+  if test "$new" = 0000000000000000000000000000000000000000; then exit 1; fi
+  owners=$(git for-each-ref --format='%(refname)' "refs/namespaces/*/$ref") || exit 1
+  if test -n "$owners" && test "$owners" != "refs/namespaces/$task/$ref"; then
+    echo "Branch belongs to another task" >&2
+    exit 1
+  fi
+  if test "$old" != 0000000000000000000000000000000000000000; then
+    git merge-base --is-ancestor "$old" "$new" || { echo "Non-fast-forward" >&2; exit 1; }
+  fi
+done

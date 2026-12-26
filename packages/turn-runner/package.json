@@ -1,0 +1,15 @@
+{
+  "name": "@spindle/turn-runner",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/agent-claude": "workspace:*",
+    "@spindle/agent-codex": "workspace:*",
+    "@spindle/agent-fixture": "workspace:*",
+    "@spindle/conversation-store": "workspace:*",
+    "@spindle/session-events": "workspace:*",
+    "@spindle/session-recovery": "workspace:*"
+  }
+}

@@ -1,0 +1,2 @@
+ALTER TABLE executions ADD COLUMN stop_pid INTEGER;
+ALTER TABLE sessions ADD COLUMN queue_paused INTEGER NOT NULL DEFAULT 0;

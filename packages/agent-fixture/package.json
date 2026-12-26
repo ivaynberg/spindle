@@ -1,0 +1,10 @@
+{
+  "name": "@spindle/agent-fixture",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/session-events": "workspace:*"
+  }
+}

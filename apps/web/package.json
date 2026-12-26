@@ -1,0 +1,27 @@
+{
+  "name": "@spindle/web",
+  "private": true,
+  "type": "module",
+  "layer": "browser",
+  "dependencies": {
+    "@spindle/api-contracts": "workspace:*",
+    "@spindle/assignments": "workspace:*",
+    "@spindle/conversation": "workspace:*",
+    "@spindle/conversation-view": "workspace:*",
+    "@spindle/diff-lines": "workspace:*",
+    "@spindle/settings": "workspace:*",
+    "@spindle/ui-primitives": "workspace:*",
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-router": "1.171.0",
+    "@trpc/client": "11.37.2",
+    "lucide-react": "1.95.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "zustand": "5.1.1"
+  },
+  "devDependencies": {
+    "@trpc/server": "11.37.2",
+    "typescript": "^5.9.3"
+  }
+}

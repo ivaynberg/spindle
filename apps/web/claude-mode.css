@@ -1,0 +1,80 @@
+.claude-mode {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.claude-mode > div {
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+.claude-mode[data-live="true"] {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+.claude-mode[data-live="true"] > div {
+  order: 2;
+  height: auto;
+}
+.claude-mode[data-live="true"] select {
+  width: auto;
+  min-width: 120px;
+  field-sizing: content;
+}
+.claude-mode .mode-info {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: help;
+  flex: none;
+}
+.mode-info svg {
+  width: 15px;
+  height: 15px;
+}
+.mode-info:hover,
+.mode-info:focus-visible {
+  color: var(--accent);
+  background: var(--tint);
+}
+#mode-hint {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--panel);
+  width: min(226px, 85vw);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 4px 16px #17133922;
+  white-space: normal;
+}
+#claude-mode[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: progress;
+}
+.pickers.live-mode {
+  align-items: center;
+  gap: 8px 12px;
+  flex: 0 1 auto;
+}
+.mode-error {
+  color: var(--gold);
+  font-size: 13px;
+}
+@media (max-width: 520px) {
+  .pickers:has(.claude-mode) > label,
+  .claude-mode[data-live="false"] {
+    flex: 1 1 120px;
+  }
+  .pickers .claude-mode > div label {
+    width: auto;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@spindle/delivery",
+  "private": true,
+  "type": "module",
+  "layer": "domain",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@spindle/conversation": "workspace:*",
+    "zod": "4.6.7"
+  }
+}
