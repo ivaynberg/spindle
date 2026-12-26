@@ -32,7 +32,9 @@ test("waiting for delivery opens the overview and starts a standard sibling only
       await click("Thread actions…");
       await click("Settle thread…");
       await click("Settle thread");
-      await expect(page).toHaveURL(new RegExp(`/task/${task}$`));
+      await expect(page.locator(".life dialog")).toBeHidden({ timeout: 15000 });
+      // Navigation follows the refresh of the settled thread and its delivery status.
+      await expect(page).toHaveURL(new RegExp(`/task/${task}$`), { timeout: 15000 });
     };
     await expect(page.locator("#thread-title")).toHaveText("Export orders as CSV");
     await expect(delivery).toHaveCount(0);

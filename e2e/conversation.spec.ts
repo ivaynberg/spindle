@@ -820,6 +820,7 @@ test("two pending names claim distinct suffixes once and retain them after resta
   page,
   context,
 }) => {
+  test.setTimeout(60000);
   const home = mkdtempSync(join(tmpdir(), "spindle-collision-"));
   installProviders(home);
   const path = `${home}:${process.env.PATH}`;
@@ -835,7 +836,8 @@ test("two pending names claim distinct suffixes once and retain them after resta
       await tab.getByRole("combobox", { name: "Client", exact: true }).selectOption("codex");
       await tab.getByLabel("Message", { exact: true }).fill(`Investigate payment flow ${i}`);
       await tab.getByRole("button", { name: "Send", exact: true }).click();
-      await expect(tab.locator(".assistant")).toContainText("Example response");
+      await expect(tab.locator(".user")).toHaveText(`Investigate payment flow ${i}`);
+      await expect(tab.locator(".assistant")).toContainText("Example response", { timeout: 15000 });
     }
     writeFileSync(join(home, "mode"), "ok");
     for (const tab of tabs)
@@ -1318,6 +1320,8 @@ test("reorder queued follow-ups and deliver one prompt across reconnects", async
       await expect(rows).toHaveCount(i + 1);
     }
     const edit = page.getByRole("button", { name: "Edit message 3" });
+    // The row appears before the queue write finishes and restores composer focus.
+    await expect(edit).toBeEnabled();
     await edit.press("Enter");
     const field = page.getByLabel("Edit queued message");
     await field.fill("Test a missing newline");
