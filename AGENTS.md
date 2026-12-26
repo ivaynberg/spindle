@@ -5,6 +5,10 @@ Follow the [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md).
 - Enable the [pre-commit hook](README.md#commit-checks) in each clone. Format and lint staged code before every commit. Fix failures and never bypass the hook.
 - Build thin applications from [atomic Yarn workspaces](docs/package-boundaries.md). Keep each package cohesive, independently testable, and explicit about its public surface. Enforce acyclic dependencies and browser/server separation.
 
+## Debugging Spindle threads and tasks
+
+When the user reports a Spindle issue with an ID or URL, follow the [read-only investigation guide](docs/development.md#debugging-by-thread-or-task-id). Resolve the reference in the affected Spindle instance, trace the relevant turn and compare persisted state with the code before proposing a fix. Keep login fragments and private transcript content out of reports. Assume the instance is production. Never change application settings, deployment configuration or live work during the read-only investigation, even temporarily. If read-only investigation leaves the root cause unresolved and the next step would change the installation, pause. Explain exactly what would change, why, the expected impact and how to undo it. Ask for explicit approval and wait for the user’s reply. Proceed only with the approved changes.
+
 <a id="phase-workflow"></a>
 
 ## Feature workflow
