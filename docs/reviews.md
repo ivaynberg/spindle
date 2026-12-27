@@ -243,5 +243,5 @@ Historical verdicts and revision IDs refer to the original development history. 
 | 10a | Pending | Pending | Pending | Pending | — |
 | 10b | Pending | Pending | Pending | Pending | — |
 | 10c | Pending | Pending | Pending | Pending | — |
-| 10d | Pending | Pending | Pending | Pending | — |
+| 10d | [Passed](reviews/phase-10d/ux.md) | [Passed](reviews/phase-10d/graphic-design.md) | [Passed](reviews/phase-10d/architecture.md) | [Passed](reviews/phase-10d/complexity.md) | `66c58a2` |
 | 10e | Pending | Pending | Pending | Pending | — |
