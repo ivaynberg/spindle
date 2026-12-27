@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -1163,7 +1163,6 @@ test("local repositories gate the first turn and recover in the same sibling", a
         git("--git-dir=repositories/acme/web.git", "symbolic-ref", "HEAD", "refs/heads/main");
         await button("Retry checkout").click();
       } else {
-        const { renameSync } = await import("node:fs");
         const apiPath = join(workspace(), "acme--api");
         renameSync(join(apiPath, ".git"), join(home, "moved"));
         await button("Remove acme/web and continue").click();
@@ -1665,7 +1664,11 @@ for (const race of ["early", "late", "retry"])
   test(`steering preserves delivery and order · ${race}`, async ({ page }) => {
     const home = mkdtempSync(join(tmpdir(), "spindle-steer-"));
     installProviders(home);
-    const mode = (name: string) => writeFileSync(join(home, "mode"), name);
+    const mode = (name: string) => {
+      // The provider polls this file and treats an empty mode as permission to finish.
+      writeFileSync(join(home, "mode.next"), name);
+      renameSync(join(home, "mode.next"), join(home, "mode"));
+    };
     mode("queue");
     const server = await launch(home, `${home}:${process.env.PATH}`);
     try {
