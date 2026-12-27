@@ -103,6 +103,12 @@ test("standalone recovery and coherent UI updates preserve a single history and 
     await expect(app).toHaveURL(thread);
     const draft = app.getByRole("textbox", { name: "Message", exact: true });
     await draft.fill("Please test quoted fields");
+    // Publish only after the post-login probe has read the previous build.
+    await app.waitForFunction(
+      () => performance.getEntriesByName(new URL("/index.html", location.href).href).length > 0,
+      undefined,
+      { timeout: 10000 },
+    );
     const index = join(home, "web", "index.html");
     const updated = readFileSync(index, "utf8").replace(
       /\/assets\/index-[\w-]+\.(js|css)/g,
