@@ -131,3 +131,23 @@ test("restart reconciles an acknowledged request without replay and promotes que
     rmSync(dir, { recursive: true });
   }
 });
+test("a snooze or new sibling message postpones compaction until quiet again", async () => {
+  const { store, turns, id, dir, clock, now } = setup();
+  try {
+    const [candidate] = store.idle.candidates();
+    store.snooze(id, now + minute);
+    expect(store.idle.claim(candidate)).toBe(false);
+    clock.mockReturnValue(now + minute);
+    expect(store.idle.candidates()).toEqual([candidate]);
+    const sender = store.begin("Related work", undefined, "fixture", "local", id);
+    store.messages.send(sender, id, "The report is ready.");
+    expect(store.idle.candidates()).toEqual([]);
+    clock.mockReturnValue(now + 16 * minute);
+    expect(store.idle.claim(candidate)).toBe(false);
+    expect(store.idle.candidates()).toEqual([{ id, position: candidate.position + 1 }]);
+  } finally {
+    await turns.close();
+    store.close();
+    rmSync(dir, { recursive: true });
+  }
+});

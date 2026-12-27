@@ -29,8 +29,10 @@ export function idleStore(
  SELECT position FROM events WHERE thread=s.thread AND body->>'kind' IN ('user','usage','compacted') ORDER BY position DESC LIMIT 1)
  WHERE (? IS NULL OR s.thread=?) AND s.agent IN ('codex','claude') AND s.provider_id IS NOT NULL
  AND NOT s.working AND NOT t.settled AND NOT k.archived AND s.preparation IS NULL
- AND s.followups='[]' AND s.question_alert IS NULL AND coalesce(t.wake,0)=0
- AND last.body->>'kind'='done' AND last.body->>'atMs'<=?
+ AND s.followups='[]' AND s.question_alert IS NULL AND coalesce(t.wake,0)<=?
+ AND last.body->>'atMs'<=?
+ AND (SELECT body->>'kind' FROM events WHERE thread=s.thread AND body->>'kind'!='sibling'
+   ORDER BY position DESC LIMIT 1)='done'
  AND usage.body->>'kind'='usage' AND usage.body->>'limit'>0 AND (usage.body->>'used') >= 0.8*(usage.body->>'limit')
  AND NOT coalesce((SELECT body->>'compact' FROM events WHERE thread=s.thread AND body->>'kind'='user' ORDER BY position DESC LIMIT 1),0)
  AND NOT EXISTS(SELECT 1 FROM executions WHERE thread=s.thread)
@@ -46,8 +48,9 @@ export function idleStore(
   function candidates(id: string | null = null) {
     if (!policy().enabled) return [];
     const capacity = execution.capacity();
+    const now = Date.now();
     return eligible
-      .all(id, id, Date.now() - 15 * 60000)
+      .all(id, id, now, now - 15 * 60000)
       .filter((row) => capacity[row.agent === "codex" ? "codex" : "claude"] > 0)
       .map((row) => ({ id: String(row.thread), position: Number(row.position) }));
   }
