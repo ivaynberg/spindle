@@ -11,6 +11,7 @@ import {
   MessageSquare,
   MessagesSquare,
   Moon,
+  Pin,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -58,6 +59,7 @@ export function PaletteTrigger({ open }: { open: () => void }) {
 }
 type Item = { id: string; icon: ReactNode; label: ReactNode; detail: ReactNode; run: () => void };
 type PaletteProps = {
+  pin?: { label: string; detail: string; run: () => void };
   merges: import("./manual-merge").Merges["actions"];
   openDelivery: (id: string) => void;
   openTask: (id: string) => void;
@@ -84,6 +86,7 @@ function useResults(
   {
     threads,
     visit,
+    pin,
     merges,
     openDelivery,
     openTask,
@@ -153,6 +156,7 @@ function useResults(
   }
   if (filter === "All" || filter === "Actions") {
     const actions = [
+      ...(pin ? [{ ...pin, icon: <Pin /> }] : []),
       ...(deleteTask
         ? [
             {

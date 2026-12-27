@@ -33,6 +33,7 @@ import { modelError, Pickers, useModels } from "./models";
 import { Notices } from "./notices";
 import { Overview, TaskInspector } from "./overview";
 import { Palette, type PaletteState, PaletteTrigger } from "./palette";
+import { Pins, usePins } from "./pins";
 import { mac, quickChange, useDark, usePrefs } from "./preferences";
 import { Followups, useQueue } from "./queue";
 import { Recovery } from "./recovery";
@@ -98,6 +99,7 @@ function Screen() {
   }, [taskId]);
   const [connection, setOnline] = useState<Connection>("offline");
   const online = connection === "online";
+  const pins = usePins(online);
   const settings = useSettings(online);
   useEffect(() => connect(setOnline), []);
   const threads = useQuery({ queryKey: ["threads"], queryFn: () => api.list.query() });
@@ -241,7 +243,9 @@ function Screen() {
           <Search />
           Search history
         </button>
-        <Attention threads={threads.data?.filter((t) => !t.archived) ?? []} />
+        <Pins.Provider value={pins}>
+          <Attention threads={threads.data?.filter((t) => !t.archived) ?? []} />
+        </Pins.Provider>
         {threads.data?.length === 0 && (
           <div className="hint">
             <MessageSquare />
@@ -252,6 +256,7 @@ function Screen() {
       </nav>
       {palette && (
         <Palette
+          pin={overviewId ? pins.command(group[0], "task") : pins.command(active)}
           deleteTask={overviewId ? deletion.ask : undefined}
           archive={archival.archive}
           reopen={archival.reopen}

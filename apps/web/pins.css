@@ -1,0 +1,79 @@
+.pin-row {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-right: 6px;
+}
+:where(nav .group) .pin-row a {
+  flex: 1;
+  min-width: 0;
+  margin-inline: 6px 2px;
+  padding-inline: 8px;
+  gap: 6px;
+}
+.family > .pin-row > a {
+  font-weight: 600;
+}
+.pin-row button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 32px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.pin-row button:hover,
+.pin-row button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.pin-row button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.pin-row button svg {
+  width: 15px;
+  height: 15px;
+}
+.pinned small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.attention [role="alert"] {
+  color: var(--gold);
+  padding: 10px;
+}
+.attention [role="alert"] button {
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (max-width: 950px) {
+  .pinned .pin-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  nav .pinned .pin-row a {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 620px) {
+  .pin-row {
+    width: 206px;
+  }
+  .pinned .pin-row {
+    width: 250px;
+    flex-wrap: nowrap;
+  }
+  .attention [role="alert"] {
+    flex: none;
+    width: min(300px, 78vw);
+    white-space: normal;
+  }
+}

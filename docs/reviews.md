@@ -228,7 +228,7 @@ Historical verdicts and revision IDs refer to the original development history. 
 | Feature | UX expert | Graphic designer | Software architect | Code complexity reviewer | Final revision |
 | --- | --- | --- | --- | --- | --- |
 | 5f | Pending | Pending | Pending | Pending | — |
-| 8a | Pending | Pending | Pending | Pending | — |
+| 8a | [Passed](reviews/phase-8a/ux.md) | [Passed](reviews/phase-8a/graphic-design.md) | [Passed](reviews/phase-8a/architecture.md) | [Passed](reviews/phase-8a/complexity.md) | Snapshot `43dd914c` on `87063fc` |
 | 8b | Pending | Pending | Pending | Pending | — |
 | 8c | Pending | Pending | Pending | Pending | — |
 | 8d | Pending | Pending | Pending | Pending | — |
@@ -245,3 +245,16 @@ Historical verdicts and revision IDs refer to the original development history. 
 | 10c | Pending | Pending | Pending | Pending | — |
 | 10d | [Passed](reviews/phase-10d/ux.md) | [Passed](reviews/phase-10d/graphic-design.md) | [Passed](reviews/phase-10d/architecture.md) | [Passed](reviews/phase-10d/complexity.md) | `66c58a2` |
 | 10e | Pending | Pending | Pending | Pending | — |
+
+
+### 8a verification
+
+The web owner resolved G8a-1 and 8a-UX-1 together. A failed save now scrolls the alert into view and separates Retry and Dismiss. Both design reviewers rechecked the controls at phone and desktop widths. Architecture and complexity also passed the revised build. No disagreements remain.
+
+A separate Chrome run against a temporary server verified order synchronization between two tabs, a full server restart, snoozing, settling both threads, archiving and reopening. The store test verifies duplicate prevention, unchanged thread state and permanent deletion.
+
+Reproduce the reviewed content identifier from a clean checkout of `a272012` using the SHA-256 digest of the sorted file checksums, excluding review records.
+
+```sh
+(git diff --name-only 87063fc; git ls-files --others --exclude-standard) | grep -v '^docs/reviews' | LC_ALL=C sort -u | xargs shasum -a 256 | shasum -a 256
+```
