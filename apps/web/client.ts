@@ -1,7 +1,9 @@
 import type { Router } from "@spindle/api-contracts";
 import { QueryClient } from "@tanstack/react-query";
 import { createTRPCClient, httpLink } from "@trpc/client";
-export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false }, mutations: { networkMode: "always", retry: false } },
+});
 export function authorization() {
   return { Authorization: `Bearer ${localStorage.spindleSession}` };
 }
@@ -12,6 +14,9 @@ export async function login() {
   const key = location.hash.slice(1);
   if (!key) return;
   history.replaceState(null, "", location.pathname);
+  await exchange(key);
+}
+export async function exchange(key: string) {
   const result = await fetch("/login", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}` },

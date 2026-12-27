@@ -1,0 +1,32 @@
+.availability {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--chat);
+  border-bottom: 1px solid var(--line);
+}
+.availability > span {
+  flex: 1 1 210px;
+}
+.availability > form {
+  container-type: normal;
+  flex: 0 1 290px;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  width: auto;
+  min-width: 0;
+}
+.availability input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 6px 10px;
+  border-radius: 8px;
+}

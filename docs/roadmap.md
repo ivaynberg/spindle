@@ -194,6 +194,6 @@ Make the existing web UI installable as a standalone macOS app with a recognizab
 
 Offer a safe reload when a new UI build is available. When the server is down, explain how to start it with `spindle serve` and offer Retry. If using a service worker, cache only versioned public UI assets and a disconnected screen. Never cache authenticated responses, transcripts or attachments there, or queue offline actions for replay.
 
-**Settings and ⌘K** — Show installation guidance in General and offer Install Spindle or browser-specific instructions in the palette. Hide installation prompts in standalone mode. No new preference is needed.
+**Settings and ⌘K** — Use the browser’s own install controls. General has no new preference because the browser owns installation. The palette has no install command because installation stays in the browser. Retry and Reload appear where the connection or update needs attention.
 
 **Exit check** — Install from localhost in Safari and Chrome on macOS. Launch from the Dock, navigate to a thread, close mid-turn and reopen to one continuous history. Launch with the server stopped, restart it and reconnect. Update the UI with an unsent draft and verify the draft survives, assets refresh together and no action repeats.
