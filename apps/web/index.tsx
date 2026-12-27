@@ -20,6 +20,7 @@ import { useArchive } from "./archive";
 import { AssignmentPolicy, Assignments } from "./assignments";
 import { SentAttachments, useAttachments } from "./attachments";
 import { Attention } from "./attention";
+import { Availability } from "./availability";
 import { ModePicker, useClaudeMode } from "./claude-mode";
 import { api, type Connection, connect, login, queryClient } from "./client";
 import { useCommands } from "./commands";
@@ -102,7 +103,16 @@ function Screen() {
   const online = connection === "online";
   const pins = usePins(online);
   const settings = useSettings(online);
-  useEffect(() => connect(setOnline), []);
+  const disconnect = useRef<() => void>(undefined);
+  useEffect(() => {
+    disconnect.current = connect(setOnline);
+    return () => disconnect.current?.();
+  }, []);
+  function retryConnection() {
+    disconnect.current?.();
+    setOnline("offline");
+    disconnect.current = connect(setOnline);
+  }
   const threads = useQuery({ queryKey: ["threads"], queryFn: () => api.list.query() });
   const task = useTask(threads.data, threads.isError, threads.refetch);
   const draft = useModels(task.agent ?? choice, !id && !taskId, true);
@@ -347,11 +357,7 @@ function Screen() {
           </Button>
         </header>
         {online && !(expanded && window.innerWidth <= 950) && <Notices threads={threads.data} />}
-        {connection === "expired" && (
-          <p className="notice" role="alert">
-            Server restarted. Open the new terminal link in another tab to reconnect here.
-          </p>
-        )}
+        <Availability connection={connection} retry={retryConnection} />
         {searching && (
           <HistorySearch
             previous={previous.current}
@@ -399,7 +405,7 @@ function Screen() {
               <p>{threads.isPending ? "Loading task…" : "Task unavailable."}</p>
             )
           ) : id && threads.isError && !threads.data ? (
-            <p>Open the launch link printed by the server to sign in.</p>
+            online && <p role="alert">Could not load this thread.</p>
           ) : id && threads.data && !active ? (
             <p>Thread unavailable.</p>
           ) : (
@@ -798,6 +804,8 @@ function Conversation({
             </p>
           )}
           <textarea
+            data-saved-draft=""
+            data-block-reload={attachments.ids.length || queue.edit ? "" : undefined}
             ref={editor}
             readOnly={send.isPending || Boolean(queue.edit) || queue.pending}
             aria-label="Message"
@@ -924,6 +932,11 @@ const router = createRouter({
     ),
   ),
 });
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register("/recovery.js").catch(() => {
+    // Browser access still works when service workers are disabled.
+  });
+}
 const element = document.getElementById("root");
 if (element)
   login()

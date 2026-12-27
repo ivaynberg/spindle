@@ -59,7 +59,13 @@ Configure [agent environment variables](docs/settings.md#agent-environment-varia
 
 For development, run `yarn dev`. It runs `yarn start` and opens the one-time launch link in your default browser. Press Enter in the terminal to stop the server, rebuild and open a fresh link. Press Ctrl+C to quit.
 
-After stopping the server, run `yarn spindle serve` to reuse the build, open the new launch link in another tab of the same browser, then return to your original tab. It reconnects automatically. The browser keeps drafts in tab-scoped session storage until you send or clear them. If you closed the original tab, select the saved thread from the sidebar.
+### Running in a standalone window
+
+Open the loopback launch link in Safari or Chrome. Use Safari’s **File → Add to Dock** or Chrome’s **Cast, save, and share → Install page as app**. Closing the window leaves the server and agents running. Reopen Spindle and select the thread in the sidebar to see its history.
+
+If the server stops, run `spindle serve` (or `yarn spindle serve` from the checkout) and choose **Retry**. Sign in with the fresh, one-time terminal link. Paste it directly into **Launch link** in the app, or open it in another tab of the same browser profile. An installed app with separate storage needs its own unused link. The disconnected launch screen requires a previous online visit in that profile and service-worker support.
+
+After a rebuild, choose **Reload** when ready or **Later** to keep working. The message draft stays in this tab’s session storage across reloads. Finish other edits and send or remove attachments first. Closing the window can discard an unsent draft.
 
 Data lives in `~/.spindle/spindle.sqlite`. Set `SPINDLE_HOME` for a separate data directory or `SPINDLE_PORT` to override port 4321. Run `yarn verify` for package boundaries, type checks, Biome, Vitest and the Playwright smoke test using installed Chrome and temporary data.
 

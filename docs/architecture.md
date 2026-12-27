@@ -35,6 +35,10 @@ The first send transaction stores the opening message and independent provisiona
 
 Run Spindle from a source checkout on macOS. Start the server manually with `spindle serve`. The web UI and API use loopback interfaces only. [Feature 10e](roadmap.md#10e-installable-spindle-pwa) covers standalone PWA installation, updates and disconnected startup. The server, agents, workspaces, and Git store live on the development machine. Closing the UI leaves the server running. Agent work, monitoring, and delivery continue while the server runs. Only operations needing approval pause.
 
+The manifest identifies the app at `/` on the existing loopback origin. Installation stays in the browser, with no Settings preference or palette command. The recovery worker passes app navigations to the network and returns a built-in disconnected document on network failure. It never stores responses or intercepts API calls. Retry requests the same route. A new server still requires the one-time link, exchanged only against the current origin.
+
+The connected UI checks the public HTML on connection, on return to the tab and once a minute while visible. It compares the Vite entry script and stylesheet URLs and verifies that the new files exist before offering and accepting Reload. Navigation loads one fresh document with its matching hashed assets. The composer restores its session draft. Pending writes and unsaved attachments block the update. Mutations run without offline queuing or automatic retries.
+
 On first launch, check the environment silently. Show installation guidance only if neither Codex nor Claude Code is installed. Surface other missing dependencies and authentication problems when the relevant operation is invoked.
 
 | Area | Launch choices |

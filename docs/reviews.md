@@ -244,7 +244,9 @@ Historical verdicts and revision IDs refer to the original development history. 
 | 10b | Pending | Pending | Pending | Pending | — |
 | 10c | Pending | Pending | Pending | Pending | — |
 | 10d | [Passed](reviews/phase-10d/ux.md) | [Passed](reviews/phase-10d/graphic-design.md) | [Passed](reviews/phase-10d/architecture.md) | [Passed](reviews/phase-10d/complexity.md) | `66c58a2` |
-| 10e | Pending | Pending | Pending | Pending | — |
+| 10e | [Passed](reviews/phase-10e/ux.md) | [Passed](reviews/phase-10e/graphic-design.md) | [Passed](reviews/phase-10e/architecture.md) | [Passed](reviews/phase-10e/complexity.md) | `7e80cbd` · native checks pending |
+
+**10e verification.** The four specialists rechecked the implementation on `7e80cbd`. The integrated build at `35be30e` includes the pins merge and test harness changes. Chrome reported no installability errors in a disposable profile. Launching the installed app in standalone mode, closing mid-turn and reopening restored one request and one reply. A launch with the server stopped showed recovery. Chrome and WebKit exercised restart, one-time sign-in, a missing stylesheet, an open Settings edit, blocked attachment reload, draft restoration and no replay. Browser installation stays outside Settings and ⌘K. Native Safari installation and launching from the physical Dock remain pending. Safari remote automation was disabled and left unchanged.
 
 
 ### 8a verification
