@@ -26,3 +26,11 @@ test("stop can be disabled and cannot steal palette or waiting shortcuts", () =>
       .stopTurn,
   ).toBe("Escape");
 });
+
+test("recap delay accepts only whole minutes in range", () => {
+  for (const value of ["0", "1.5", "1441", "off", "", "1e2", "1", "1440"]) {
+    expect(readPreferences((k) => (k === "recapMinutes" ? value : null)).recapMinutes).toBe(
+      ["1", "1440"].includes(value) ? value : "10",
+    );
+  }
+});

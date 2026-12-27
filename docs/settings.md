@@ -125,3 +125,9 @@ Show these effective values read-only from an authenticated, narrowly typed serv
 This server-wide preference covers linked open and queued pull requests, including active, snoozed and Delivery tasks. **Adaptive** checks pending checks and queued PRs every 30 seconds and other PRs every two minutes. Fixed options are 30 seconds, one minute, two minutes or five minutes. **Manual only** disables background reads. Refresh and Reconnect remain available. Save changes persists the preference across restarts. Reset section restores Adaptive and resets trusted owners. This setting controls GitHub reads independently of notification channels.
 
 Delivery planning reacts to saved task PR changes. Manual only keeps background GitHub reads disabled. Linking a PR, refreshing manually or answering a delivery question can still trigger an agent review. The agent comes from the oldest task thread. Each revision requires explicit approval in the inspector. The command palette opens Delivery without approving it.
+
+## Recap on return
+
+In **General**, choose **Recap on return** (on by default) and **Idle minutes** (1–1,440 whole minutes, default 10). Save changes to apply them in this browser. Turning reminders off keeps **Recap this thread** available in Commands (⌘K or Ctrl+K). Search for **Recap on return** to jump to the preference.
+
+After switching threads or leaving the window, return at or beyond the delay to see the latest request, result and explicitly labeled next step. Recent work restarts the delay. Dismiss hides automatic reminders for that turn. Refresh after a new reply or retry if history could not load. The card uses short excerpts and may omit details. Read the transcript for the full exchange.

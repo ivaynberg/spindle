@@ -11,6 +11,8 @@ for (const prefix of ["Mod", "Alt", "Mod+Alt", "Mod+Shift", "Alt+Shift", "Mod+Al
 }
 const toggle = { on: "On", off: "Off" };
 export const options = {
+  recap: toggle,
+  recapMinutes: {} as Record<string, string>,
   inputApp: toggle,
   inputMac: toggle,
   ciApp: toggle,
@@ -35,6 +37,8 @@ export const options = {
 };
 export type Preferences = { [K in keyof typeof options]: keyof (typeof options)[K] };
 export const defaults: Preferences = {
+  recap: "on",
+  recapMinutes: "10",
   inputApp: "on",
   inputMac: "off",
   ciApp: "on",
@@ -53,11 +57,16 @@ export const defaults: Preferences = {
   nextWaiting: "ArrowDown",
 };
 export const keys = Object.keys(options) as (keyof Preferences)[];
+export function validPreference(key: keyof Preferences, value: string) {
+  return key === "recapMinutes"
+    ? /^[1-9]\d{0,3}$/.test(value) && Number(value) <= 1440
+    : Object.hasOwn(options[key], value);
+}
 export function readPreferences(read: (key: string) => string | null): Preferences {
   const result = { ...defaults };
   for (const key of keys) {
     const value = read(key);
-    if (value && Object.hasOwn(options[key], value)) Object.assign(result, { [key]: value });
+    if (value && validPreference(key, value)) Object.assign(result, { [key]: value });
   }
   if (shortcutConflict({ ...result, stopTurn: "off" })) result.palette = defaults.palette;
   if (shortcutConflict(result)) result.stopTurn = defaults.stopTurn;

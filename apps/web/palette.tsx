@@ -76,6 +76,7 @@ type PaletteProps = {
   visit: (id: string, hit?: Selection, restore?: PaletteState) => void;
   history: () => void;
   notifications: () => void;
+  recapSettings: () => void;
   idle: () => void;
   compact?: () => void;
   environment: () => void;
@@ -93,6 +94,7 @@ function useResults(
     add,
     history,
     notifications,
+    recapSettings,
     idle,
     compact,
     environment,
@@ -247,6 +249,20 @@ function useResults(
         icon: <MessagesSquare />,
         run: add,
       });
+    const recap = document.getElementById("recap-thread");
+    if (recap instanceof HTMLButtonElement)
+      actions.push({
+        label: "Recap this thread",
+        detail: "Current thread",
+        icon: <MessageSquare />,
+        run: () => recap.click(),
+      });
+    actions.push({
+      label: "Recap on return",
+      detail: "General settings",
+      icon: <SlidersHorizontal />,
+      run: recapSettings,
+    });
     const bottom = document.getElementById("scroll-to-bottom");
     if (
       bottom instanceof HTMLButtonElement &&

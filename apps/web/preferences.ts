@@ -4,6 +4,7 @@ import {
   type Preferences,
   readPreferences,
   shortcutConflict,
+  validPreference,
 } from "@spindle/settings";
 import { create } from "zustand";
 
@@ -32,7 +33,7 @@ export function savePrefs(changes: Partial<Preferences>, original?: Preferences)
     if (
       !Object.hasOwn(options, key) ||
       typeof value !== "string" ||
-      !Object.hasOwn(options[key as keyof Preferences], value)
+      !validPreference(key as keyof Preferences, value)
     )
       throw Error("Unsupported preference. Choose a listed option.");
   }

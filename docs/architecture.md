@@ -448,3 +448,9 @@ Approval covers the full dependency set for the displayed revision. A changed he
 The task overview, its Commands action and the conversation inspector share one confirmation. Cancel preserves the task. The server checks the confirmed thread set and working state before and after stopping idle workspaces. SQLite records the thread IDs, task ID and repository names for cleanup in the same transaction that purges history, results, attachments, documents, delivery records and search entries. Deletion overrides the retention period. Neither deletion nor retry changes Settings or adds a shortcut.
 
 After commit, cleanup removes workspaces and turn caches, the exact task namespace and each thread’s recovery ref in its repositories. It never prunes Git objects or modifies GitHub. A failed cleanup stays visible for retry and replays on startup. Each thread’s cleanup record disappears only after its local work finishes. This is logical deletion, not secure erasure of disk blocks, backups or independent copies.
+
+### Return-to-thread recap
+
+The web client tracks departure per thread in tab session storage and compares return time with the later of departure and latest turn completion. It waits for history and suppresses automatic reminders during active work. A local dismissal stores only the prompt position per thread. The two [General preferences](settings.md#recap-on-return) use the shared browser preference store. Commands offers the preference and a manual recap in the open conversation.
+
+The conversation view extracts text from visible prompts and answers, excluding tool activity, drafts and internal prompts. It displays an explicit Next or Next step label when present. A changed history cursor invalidates the card. Retry uses normal authorized history reads. No recap is persisted or sent to a provider, no events are appended and idle compaction operates independently.

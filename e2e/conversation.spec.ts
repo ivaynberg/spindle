@@ -2175,3 +2175,75 @@ test("compact thread status survives reload and fits narrow views", async ({ pag
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("return recap respects the delay, draft, dismissal and manual commands", async ({ page }) => {
+  const home = mkdtempSync(join(tmpdir(), "spindle-recap-"));
+  const server = await launch(home);
+  try {
+    await openSession(page, server.url);
+    const editor = page.getByRole("textbox", { name: "Message", exact: true });
+    await editor.fill("Export filtered orders");
+    await editor.press("Enter");
+    await expect(page.locator(".assistant")).toContainText("your files.");
+    await editor.fill("Keep this draft");
+    const card = page.locator(".thread-recap");
+    async function command(name: string) {
+      await page.keyboard.press("ControlOrMeta+k");
+      await page.getByRole("combobox", { name: "Search commands" }).fill(name);
+      await page.locator("#choices button").filter({ hasText: name }).first().click();
+    }
+    await expect(page.locator(".turn-time")).toContainText("Worked for");
+    let now = Date.now() + 1000;
+    async function away(ms: number) {
+      await page.clock.setFixedTime(now);
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event("blur"));
+      });
+      now += ms;
+      await page.clock.setFixedTime(now);
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event("focus"));
+      });
+    }
+    await away(599000);
+    await expect(card).toHaveCount(0);
+    await away(600000);
+    await expect(card).toContainText("Export filtered orders");
+    await card.getByText("Dismiss").click();
+    await away(660000);
+    await expect(card).toHaveCount(0);
+    await command("Recap this thread");
+    await expect(card).toContainText("No next step stated");
+    await expect(editor).toHaveValue("Keep this draft");
+    await command("Recap on return");
+    await expect(page.locator("#recap")).toBeFocused();
+    await page.locator("#recapMinutes").fill("0");
+    await expect(page.getByText("Save changes", { exact: true })).toBeDisabled();
+    await page.locator("#recapMinutes").fill("2");
+    await page.locator("#recap").selectOption("off");
+    await page.getByText("Save changes", { exact: true }).click();
+    await editor.press("Enter");
+    await expect(page.locator(".assistant")).toHaveCount(2);
+    await card.getByText("Refresh").click();
+    await expect(card).toBeFocused();
+    await expect(card).toContainText("Keep this draft");
+    await page.reload();
+    await expect(page.locator(".assistant")).toHaveCount(2);
+    await away(700000);
+    await expect(card).toHaveCount(0);
+    await command("Recap this thread");
+    await expect(card).toContainText("Keep this draft");
+    await page.route("**/api/history?*", (route) => route.abort());
+    await page.reload();
+    await expect(page.getByText("Unable to load this conversation.")).toBeVisible();
+    await command("Recap this thread");
+    await expect(card).toContainText("Recap unavailable");
+    await page.unroute("**/api/history?*");
+    await card.getByText("Retry").click();
+    await expect(card).toBeFocused();
+    await expect(card).toContainText("Keep this draft");
+  } finally {
+    await server.stop();
+    rmSync(home, { recursive: true, force: true });
+  }
+});

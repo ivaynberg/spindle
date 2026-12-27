@@ -36,6 +36,7 @@ import { Palette, type PaletteState, PaletteTrigger } from "./palette";
 import { Pins, usePins } from "./pins";
 import { mac, quickChange, useDark, usePrefs } from "./preferences";
 import { Followups, useQueue } from "./queue";
+import { ThreadRecap } from "./recap";
 import { Recovery } from "./recovery";
 import { useReferences } from "./references";
 import { Preparation, RepositoryPicker, useRepositories } from "./repositories";
@@ -286,6 +287,7 @@ function Screen() {
             search(true);
           }}
           notifications={settings.openNotifications}
+          recapSettings={settings.openRecap}
           idle={settings.openIdle}
           compact={
             compact &&
@@ -738,6 +740,18 @@ function Conversation({
       )}
       {!id && <TaskPicker draft={task} busy={send.isPending} />}
       {!id && <RepositoryPicker draft={repositories} busy={send.isPending} />}
+      {id && (
+        <ThreadRecap
+          cursor={cursor}
+          activityAt={thread?.activityAt ?? 0}
+          id={id}
+          rows={rows}
+          working={working || !!thread?.working}
+          ready={hasHistory && !events.isFetching}
+          failed={events.isError || !online}
+          retry={() => void events.refetch()}
+        />
+      )}
       {settled ? (
         <p className="hint">
           {thread?.archived

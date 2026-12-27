@@ -1,7 +1,14 @@
 import type { Limits, Polling } from "@spindle/api-contracts";
 import { policies } from "@spindle/assignments";
 import { pollSeconds } from "@spindle/conversation";
-import { defaults, keys, options, type Preferences, shortcutConflict } from "@spindle/settings";
+import {
+  defaults,
+  keys,
+  options,
+  type Preferences,
+  shortcutConflict,
+  validPreference,
+} from "@spindle/settings";
 import { Button } from "@spindle/ui-primitives";
 import { onlineManager, useQuery } from "@tanstack/react-query";
 import {
@@ -41,7 +48,7 @@ const tabs = {
 type Tab = keyof typeof tabs;
 type Key = keyof Preferences;
 const groups: Record<Tab, Key[]> = {
-  General: ["theme", "grouping", "sendKey"],
+  General: ["theme", "grouping", "sendKey", "recap", "recapMinutes"],
   Agents: ["agent"],
   "Parallel work": [],
   Review: ["layout", "comparison"],
@@ -58,6 +65,11 @@ const labels: Record<Key, [string, string]> = {
   ciMac: ["CI failures · macOS", ""],
   commentApp: ["PR review comments · In-app", ""],
   commentMac: ["PR review comments · macOS", ""],
+  recap: [
+    "Recap on return",
+    "Use recent messages in this browser. No model request. Manual recaps are always available.",
+  ],
+  recapMinutes: ["Idle minutes", "Enter 1–1,440 whole minutes."],
   theme: ["Theme", ""],
   grouping: ["Group sidebar by", "Choose how related conversations appear."],
   sendKey: ["Send message with", "Shift + Enter always adds a new line."],
@@ -79,7 +91,7 @@ const choices = {
 };
 
 export function useSettings(online: boolean) {
-  const [open, setOpen] = useState<Tab | "Environment" | "Idle">();
+  const [open, setOpen] = useState<Tab | "Environment" | "Idle" | "Recap">();
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
@@ -98,6 +110,7 @@ export function useSettings(online: boolean) {
     openHistory: () => setOpen("History"),
     openNotifications: () => setOpen("Notifications"),
     openShortcuts: () => setOpen("Shortcuts"),
+    openRecap: () => setOpen("Recap"),
     openIdle: () => setOpen("Idle"),
     openEnvironment: () => setOpen("Environment"),
     openAgents: () => setOpen("Agents"),
@@ -115,8 +128,15 @@ export function useSettings(online: boolean) {
         </Button>
         {open && (
           <SettingsDialog
+            focusRecap={open === "Recap"}
             focusIdle={open === "Idle"}
-            initialTab={open === "Idle" || open === "Environment" ? "Agents" : open}
+            initialTab={
+              open === "Recap"
+                ? "General"
+                : open === "Idle" || open === "Environment"
+                  ? "Agents"
+                  : open
+            }
             focusEnvironment={open === "Environment"}
             online={online}
             close={() => setOpen(undefined)}
@@ -130,9 +150,11 @@ function SettingsDialog({
   close,
   online,
   initialTab,
+  focusRecap,
   focusIdle,
   focusEnvironment,
 }: {
+  focusRecap: boolean;
   focusIdle: boolean;
   focusEnvironment: boolean;
   initialTab: Tab;
@@ -226,15 +248,17 @@ function SettingsDialog({
       usePrefs.setState({ preview: undefined });
     };
   }, []);
-  const focusPending = useRef(focusEnvironment || focusIdle);
+  const focusPending = useRef(focusEnvironment || focusIdle || focusRecap);
   useLayoutEffect(() => {
-    if (focusPending.current && remote) {
+    if (focusPending.current && (remote || focusRecap)) {
       focusPending.current = false;
-      ref.current
-        ?.querySelector<HTMLElement>(focusIdle ? "#idle-policy" : "#environment-patterns")
-        ?.focus();
+      const target = ref.current?.querySelector<HTMLElement>(
+        focusRecap ? "#recap" : focusIdle ? "#idle-policy" : "#environment-patterns",
+      );
+      target?.focus();
+      if (focusRecap) target?.scrollIntoView({ block: "center" });
     }
-  }, [remote, focusIdle]);
+  }, [remote, focusIdle, focusRecap]);
   function edit(values: Partial<Preferences>) {
     if (values.palette || values.stopTurn) setShortcutError("");
     setDraft({ ...draft, ...values });
@@ -363,6 +387,7 @@ function SettingsDialog({
     trustChanged ||
     Object.keys(changes).length > 0;
   const canSave =
+    validPreference("recapMinutes", draft.recapMinutes) &&
     dirty &&
     !idleStale &&
     !(idleChanged && unavailable) &&
@@ -446,6 +471,24 @@ function SettingsDialog({
                     value={draft[key]}
                     change={(value) => edit({ [key]: value })}
                   />
+                ) : key === "recapMinutes" ? (
+                  <div className="setting-row" key={key}>
+                    <div>
+                      <label htmlFor={key}>{labels[key][0]}</label>
+                      <p id="delay-help">{labels[key][1]}</p>
+                    </div>
+                    <input
+                      type="number"
+                      id={key}
+                      min={1}
+                      max={1440}
+                      aria-describedby="delay-help"
+                      aria-invalid={!validPreference(key, draft[key])}
+                      disabled={draft.recap === "off"}
+                      value={draft[key]}
+                      onChange={(e) => edit({ recapMinutes: e.target.value })}
+                    />
+                  </div>
                 ) : key === "theme" ? (
                   <div key={key}>
                     <b>Theme</b>
@@ -474,7 +517,15 @@ function SettingsDialog({
                     <select
                       id={key}
                       value={draft[key]}
-                      onChange={(e) => edit({ [key]: e.target.value })}
+                      onChange={(e) =>
+                        edit(
+                          key === "recap" &&
+                            e.target.value === "off" &&
+                            !validPreference("recapMinutes", draft.recapMinutes)
+                            ? { recap: "off", recapMinutes: defaults.recapMinutes }
+                            : { [key]: e.target.value },
+                        )
+                      }
                     >
                       {Object.entries(choices[key]).map(([v, name]) => (
                         <option key={v} value={v}>
@@ -791,7 +842,8 @@ function SettingsDialog({
       ) : conflict ? (
         <div role="alert">
           {labels[conflict][0]} changed in another tab. Saved value:{" "}
-          {Object.entries(choices[conflict]).find(([value]) => value === latest[conflict])?.[1]}{" "}
+          {Object.entries(choices[conflict]).find(([value]) => value === latest[conflict])?.[1] ??
+            latest[conflict]}{" "}
           <Button
             variant="outline"
             onClick={() => {

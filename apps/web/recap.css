@@ -1,0 +1,22 @@
+.thread-recap {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 8px max(12px, calc((100% - 720px) / 2));
+  padding: 12px 14px;
+  max-height: 28dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.thread-recap > b {
+  color: var(--accent);
+}
+.thread-recap > button:first-child {
+  float: right;
+  color: var(--accent);
+}
+.thread-recap strong {
+  margin-right: 6px;
+}
