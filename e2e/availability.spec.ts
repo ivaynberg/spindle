@@ -128,23 +128,26 @@ test("standalone recovery and coherent UI updates preserve a single history and 
     await expect(app.getByText(/Update unavailable/)).toBeVisible();
     await expect(draft).toHaveValue("Please test quoted fields");
     writeFileSync(css, styles);
-    const held = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
-    await app.route(
-      "**/assets/next.css",
-      async (route) => {
-        held.resolve();
-        await release.promise;
-        await route.continue();
-      },
-      { times: 1 },
-    );
+    // WebKit can bypass route interception on worker-controlled pages.
+    // Hold the asset check until the user opens a dialog with unsaved edits.
+    await app.evaluate(() => {
+      const original = window.fetch;
+      window.fetch = async (input, init) => {
+        if (input === "/assets/next.css" && init?.method === "HEAD") {
+          window.fetch = original;
+          await new Promise((resolve) =>
+            window.addEventListener("release-check", resolve, { once: true }),
+          );
+        }
+        return original(input, init);
+      };
+    });
     await reload.click();
-    await held.promise;
+    await expect(app.getByRole("button", { name: "Checking…" })).toBeVisible();
     await app.getByRole("button", { name: "Settings", exact: true }).click();
     const settings = app.getByRole("dialog");
     await settings.getByRole("button", { name: "Dark", exact: true }).click();
-    release.resolve();
+    await app.evaluate(() => window.dispatchEvent(new Event("release-check")));
     await expect(reload).toBeEnabled();
     await expect(settings.getByRole("button", { name: "Dark", exact: true })).toHaveAttribute(
       "aria-pressed",
