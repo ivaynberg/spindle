@@ -356,6 +356,10 @@ The claim favors at-most-once delivery. Closing the tab between claiming and dis
 
 ### Conversation and composer
 
+Long threads scroll inside the conversation. The header and composer stay visible, and the sidebar and inspector scroll independently. This applies in every layout without a preference. Opening and closing Settings preserves the reading position. The existing **Jump to prompt** command (⌘K) moves the conversation without scrolling the page.
+
+When reading earlier messages, **Scroll to bottom** appears above the composer and in the command palette. Both actions return focus to the conversation and resume following replies, including after a history search. While reading, incoming replies preserve the current position. At the bottom the command disappears and the button becomes inactive immediately. The button rises 7 px over 190 ms and fades out over 150 ms on return. System reduced motion removes both transitions without a separate setting.
+
 The composer offers a unified `/` autocomplete menu for the active agent. Each adapter combines dynamically discovered commands or skills with native operations it explicitly supports. The Claude Code adapter reads `slash_commands` from the session initialization event. The Codex adapter calls `skills/list`, refreshes on `skills/changed`, and maps supported commands such as `/compact` to app-server operations.
 
 Show token usage and context window utilization when reported by the agent. Omit cost estimates.

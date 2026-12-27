@@ -51,6 +51,11 @@ test("history search after restart opens the exact settled message without start
     await page.locator(".history-hit").filter({ hasText: "Checkout reliability" }).click();
     await expect(page).toHaveURL(new RegExp(`${a}$`));
     await expect(page.locator(".history-match")).toContainText("ten seconds");
+    await page.getByRole("button", { name: "Scroll to bottom" }).click();
+    const article = page.getByRole("article", { name: "Conversation" });
+    expect(
+      await article.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight),
+    ).toBeLessThanOrEqual(1);
     await page.getByLabel("Dismiss highlight").click();
     await expect(page.locator(".history-match")).toHaveCount(0);
     await search.click();

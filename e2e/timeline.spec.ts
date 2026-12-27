@@ -20,6 +20,22 @@ test("prompt timeline previews, jumps, retries and preserves the draft", async (
     const strip = page.locator(".prompt-strip");
     const draft = page.getByPlaceholder(/Message Spindle/);
     await expect(strip.locator("span")).toHaveCount(8);
+    const conversation = page.getByRole("article", { name: "Conversation" });
+    const pageOverflow = () =>
+      page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    await expect.poll(pageOverflow).toBe(0);
+    await expect.poll(() => conversation.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    const bottom = page.getByRole("button", { name: "Scroll to bottom" });
+    const remaining = () =>
+      conversation.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+    await expect(bottom).toBeHidden();
+    await conversation.evaluate((el) => el.scrollBy(0, -12));
+    await expect(bottom).toHaveCSS("opacity", "1");
+    await expect(bottom).toHaveCSS("transition-duration", "0.19s, 0.19s");
+    await bottom.press("Enter");
+    await expect(conversation).toBeFocused();
+    await expect.poll(remaining).toBeLessThanOrEqual(1);
+    await expect(bottom).toBeHidden();
     await draft.fill("Keep this draft");
     const second = { position: { x: 4, y: 12 } };
     await strip.hover(second);
@@ -29,6 +45,12 @@ test("prompt timeline previews, jumps, retries and preserves the draft", async (
     await expect(prompts.nth(1)).toBeFocused();
     await page.getByRole("button", { name: "Previous turn" }).click();
     await expect(prompts.first()).toBeFocused();
+    const readingPosition = await conversation.evaluate((el) => el.scrollTop);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("dialog").waitFor();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    expect(await conversation.evaluate((el) => el.scrollTop)).toBe(readingPosition);
     await strip.press("End");
     await strip.press("ArrowUp");
     await strip.press("Enter");
@@ -46,7 +68,12 @@ test("prompt timeline previews, jumps, retries and preserves the draft", async (
     await find.fill("smallest");
     await find.press("Enter");
     await expect(prompts.nth(1)).toBeFocused();
-    await page.getByRole("button", { name: "Latest message" }).click();
+    await expect(bottom).toBeVisible();
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.getByRole("combobox", { name: "Search commands" }).fill("scroll to bottom");
+    await page.getByRole("option", { name: /Scroll to bottom/ }).click();
+    await expect.poll(remaining).toBeLessThanOrEqual(1);
+    await expect(bottom).toBeHidden();
     const first = page.locator(".user").first();
     const position = await first.getAttribute("data-prompt");
     await first.evaluate((el) => el.removeAttribute("data-prompt"));
@@ -57,6 +84,7 @@ test("prompt timeline previews, jumps, retries and preserves the draft", async (
     await first.evaluate((el, value) => el.setAttribute("data-prompt", String(value)), position);
     await retry.click();
     await expect(first).toBeFocused();
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 375, height: 760 });
     await expect(strip).toBeHidden();
     const mobile = page.getByRole("button", { name: "8 prompts" });
@@ -66,6 +94,12 @@ test("prompt timeline previews, jumps, retries and preserves the draft", async (
     await mobile.click();
     await page.getByRole("option", { name: /Test double clicks/ }).click();
     await expect(prompts.nth(3)).toBeFocused();
+    await expect.poll(pageOverflow).toBe(0);
+    await expect(draft).toBeInViewport();
+    await expect(bottom).toBeInViewport();
+    await expect(bottom).toHaveCSS("transition-property", "filter");
+    await bottom.click();
+    await expect.poll(remaining).toBeLessThanOrEqual(1);
     await expect(draft).toHaveValue("Keep this draft");
   } finally {
     server.kill();

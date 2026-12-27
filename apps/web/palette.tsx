@@ -2,6 +2,7 @@ import type { Thread } from "@spindle/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import {
   Archive,
+  ArrowDown,
   Bell,
   Command,
   GitPullRequest,
@@ -221,6 +222,18 @@ function useResults(
         detail: "New thread",
         icon: <MessagesSquare />,
         run: add,
+      });
+    const bottom = document.getElementById("scroll-to-bottom");
+    if (
+      bottom instanceof HTMLButtonElement &&
+      !bottom.disabled &&
+      bottom.checkVisibility({ visibilityProperty: true })
+    )
+      actions.push({
+        label: "Scroll to bottom",
+        detail: "Conversation",
+        icon: <ArrowDown />,
+        run: () => bottom.click(),
       });
     const picker = document.getElementById("prompt-picker");
     if (

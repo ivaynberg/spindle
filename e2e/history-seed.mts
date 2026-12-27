@@ -10,6 +10,7 @@ const a = store.begin(
   undefined,
   "Checkout reliability",
 );
+store.append(a, { kind: "delta", text: "Checking the retry limit.\n\n".repeat(40) });
 store.append(a, { kind: "done", summary: "OK" });
 const b = store.begin(
   "Invoice exports",

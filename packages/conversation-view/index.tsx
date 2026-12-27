@@ -10,6 +10,11 @@ import { promptsFor } from "./prompts";
 import { Reply } from "./reply";
 import { Timeline } from "./timeline";
 
+function atBottom(el: HTMLElement) {
+  // scrollTop can be fractional while the two heights are rounded.
+  return el.scrollHeight - el.scrollTop - el.clientHeight <= 1;
+}
+
 type Transcript = ReturnType<typeof project>;
 export function TranscriptView({
   match,
@@ -56,16 +61,23 @@ export function TranscriptView({
     const el = article.current;
     if (!match && el && cursor && following) el.scrollTop = el.scrollHeight;
   }, [cursor, following, match]);
-  // A held queue changes composer height after the terminal event arrives.
+  // A search hit can already be at scrollTop 0, with no scroll event.
   useLayoutEffect(() => {
     const el = article.current;
-    if (!el || match || !following) return;
+    if (match && el?.clientHeight) follow(atBottom(el));
+  }, [match]);
+  useLayoutEffect(() => {
+    const el = article.current;
+    if (!el) return;
     const observer = new ResizeObserver(() => {
-      el.scrollTop = el.scrollHeight;
+      if (!el.clientHeight) return;
+      if (following) el.scrollTop = el.scrollHeight;
+      else if (atBottom(el)) follow(true);
     });
     observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
     return () => observer.disconnect();
-  }, [following, match]);
+  }, [following]);
   const prompts = promptsFor(rows);
   const latest = rows.findLast((row) => row.role === "sibling");
 
@@ -81,10 +93,7 @@ export function TranscriptView({
           focusedEntry.current = e.target.closest(".activity");
         }}
         ref={article}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          follow(el.scrollHeight - el.scrollTop - el.clientHeight < 40);
-        }}
+        onScroll={(e) => follow(atBottom(e.currentTarget))}
       >
         <div className="flow-root">
           {rows.map((row) => {
@@ -244,16 +253,20 @@ export function TranscriptView({
           {children}
         </div>
       </article>
-      {!following && (
-        <Button
-          variant="outline"
-          className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-sm"
-          onClick={() => follow(true)}
-        >
-          <ArrowDown />
-          Latest message
-        </Button>
-      )}
+      <Button
+        id="scroll-to-bottom"
+        disabled={following}
+        onClick={() => {
+          const el = article.current;
+          if (!el) return;
+          el.scrollTop = el.scrollHeight;
+          el.focus({ preventScroll: true });
+          follow(true);
+        }}
+      >
+        <ArrowDown />
+        Scroll to bottom
+      </Button>
     </div>
   );
 }
