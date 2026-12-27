@@ -11,7 +11,8 @@ function assets(doc: Document) {
 }
 
 // Compare the content-hashed entry points, including CSS-only rebuilds.
-async function changed(signal: AbortSignal) {
+async function changed(lifetime: AbortSignal) {
+  const signal = AbortSignal.any([lifetime, AbortSignal.timeout(5000)]);
   const response = await fetch("/index.html", { cache: "no-store", signal });
   if (!response.ok) return false;
   const next = assets(new DOMParser().parseFromString(await response.text(), "text/html"));
@@ -60,9 +61,7 @@ function Update() {
     const controller = new AbortController();
     pending.current = controller;
     setChecking(true);
-    const available = await changed(
-      AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
-    ).catch(() => false);
+    const available = await changed(controller.signal).catch(() => false);
     if (controller.signal.aborted) return;
     setChecking(false);
     if (location.href !== route || document.hidden || document.querySelector("dialog[open]"))
