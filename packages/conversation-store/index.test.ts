@@ -126,11 +126,11 @@ test.each(["", "    ", " Payments "])("title ownership survives reload for task 
       name,
     );
     const sibling = db.begin("Check retries", undefined, "fixture", undefined, id);
-    db.applyTitles(sibling, { thread: "Test retries", task: "Wrong parent" });
+    db.applyTitle(sibling, "Test retries");
     expect(db.list()[0]?.taskTitle).toBe(name.trim() || "Prevent duplicate orders");
     db.rename(id, "Edit", false);
     db.rename(id, "Prevent duplicate orders", false);
-    db.applyTitles(id, { task: "Checkout", thread: "Late title" });
+    db.applyTitle(id, "Checkout");
     db.close();
     db = openStore(file);
     expect(db.list()).toMatchObject([
@@ -150,7 +150,7 @@ test("a task rename from another sibling blocks only the task result", () => {
     const id = db.begin("A first message");
     const sibling = db.begin("Another message", undefined, "fixture", undefined, id);
     db.rename(sibling, "Manual", true);
-    db.applyTitles(id, { task: "Late", thread: "Generated" });
+    db.applyTitle(id, "Generated");
     expect(db.list()[1]).toMatchObject({ title: "Generated", taskTitle: "Manual" });
   } finally {
     db.close();
@@ -166,9 +166,9 @@ test("generated names skip settled tasks and use the first gap without renaming 
     db.rename(other, "Café orders (3)", true);
     const pending = db.begin("third");
     const later = db.begin("fourth");
-    const result = { task: "Café orders", thread: "Café orders" };
-    db.applyTitles(later, result);
-    db.applyTitles(pending, result);
+    const result = "Café orders";
+    db.applyTitle(later, result);
+    db.applyTitle(pending, result);
     expect(db.list()).toMatchObject([
       { taskTitle: "Café orders (2)", title: "Café orders" },
       { taskTitle: "Café orders (4)", title: "Café orders" },
@@ -184,15 +184,14 @@ test("supplied and edited names reject collisions, provisional titles take a suf
   try {
     const name = "Checkout reliability";
     const first = db.begin(name);
-    const result = { task: name, thread: "Check retries" };
-    db.applyTitles(first, result);
+    db.applyTitle(first, name);
     expect(() =>
       db.begin("second", undefined, "fixture", undefined, undefined, "  CHECKOUT reliability "),
     ).toThrow("already in use");
     const edited = db.begin("third");
     expect(() => db.rename(edited, name, true)).toThrow("already in use");
     const failed = db.begin(name);
-    db.applyTitles(edited, result);
+    db.applyTitle(edited, name);
     expect(db.list().map((row) => row.taskTitle)).toEqual([`${name} (2)`, `${name} (3)`, name]);
     expect(db.history(failed)).toHaveLength(1);
   } finally {

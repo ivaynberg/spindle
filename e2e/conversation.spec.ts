@@ -724,7 +724,7 @@ test("automatic titles run alongside the first turn and respect edits across res
     await title.press("Enter");
     await expect(page.locator("header .truncate")).toHaveText("Double clicks");
     mode("ok");
-    await expect(page.locator(".task-name")).toContainText("Prevent duplicate orders");
+    await expect(page.locator(".task-name")).toContainText("Guard Pay clicks");
     await expect(page.locator(".task-name")).not.toContainText("when Pay");
     await page.getByText("Add thread to this task").click();
     await page.getByLabel("Message", { exact: true }).fill("Write a retry test");
@@ -737,11 +737,11 @@ test("automatic titles run alongside the first turn and respect edits across res
     await openSession(fresh, server.url);
     await fresh.goto(url);
     await expect(fresh.locator("header .truncate")).toHaveText("Test payment retries");
-    await expect(fresh.locator(".task-name")).toHaveText("Prevent duplicate orders");
+    await expect(fresh.locator(".task-name")).toHaveText("Guard Pay clicks");
     const badges = fresh.locator("nav .identified-thread .task-badge");
     await expect(badges).toHaveCount(2);
     for (const badge of await badges.all()) {
-      await expect(badge).toHaveAttribute("data-label", "PO");
+      await expect(badge).toHaveAttribute("data-label", "GC");
       expect(
         await badge.evaluate(
           (node) =>
@@ -761,7 +761,7 @@ test("automatic titles run alongside the first turn and respect edits across res
       .split("\n")
       .map((line) => JSON.parse(line));
     expect(requests).toHaveLength(2);
-    expect(requests[0]).toContain('"task"');
+    expect(requests[0]).not.toContain('"task"');
     expect(requests[1]).not.toContain('"task"');
     await fresh.screenshot({ path: info.outputPath("titles-light.png") });
     await fresh.getByRole("button", { name: "Toggle theme" }).click();
@@ -866,7 +866,7 @@ test("two pending names claim distinct suffixes once and retain them after resta
     writeFileSync(join(home, "mode"), "hold");
     for (const [i, tab] of tabs.entries()) {
       if (i) await tab.goto(origin);
-      else await tab.getByLabel("Task", { exact: true }).fill("Prevent Duplicate Orders");
+      else await tab.getByLabel("Task", { exact: true }).fill("Guard Pay Clicks");
       await tab.getByRole("combobox", { name: "Client", exact: true }).selectOption("codex");
       await tab.getByLabel("Message", { exact: true }).fill(`Investigate payment flow ${i}`);
       await tab.getByRole("button", { name: "Send", exact: true }).click();
@@ -877,10 +877,10 @@ test("two pending names claim distinct suffixes once and retain them after resta
     for (const tab of tabs)
       await expect(tab.locator("header .truncate")).toHaveText("Guard Pay clicks");
     const names = await Promise.all(tabs.map((tab) => tab.locator(".task-name").innerText()));
-    expect(names[0]).toBe("Task · Prevent Duplicate Orders");
+    expect(names[0]).toBe("Task · Guard Pay Clicks");
     expect(names.slice(1).sort()).toEqual([
-      "Task · Prevent duplicate orders (2)",
-      "Task · Prevent duplicate orders (3)",
+      "Task · Guard Pay clicks (2)",
+      "Task · Guard Pay clicks (3)",
     ]);
     const urls = tabs.map((tab) => tab.url());
     await server.stop();

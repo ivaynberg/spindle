@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { installedAgents } from "@spindle/agent-process";
 import { type ClaudeMode, catalog, router, type TaskTarget } from "@spindle/api-contracts";
-import { generateTitles } from "@spindle/automatic-titles";
+import { generateTitle } from "@spindle/automatic-titles";
 import { openStore } from "@spindle/conversation-store";
 import { publication } from "@spindle/github-push";
 import { lifecycle } from "@spindle/thread-lifecycle";
@@ -259,17 +259,11 @@ export function serve(
     if (repositories.length) void prepare(thread);
     else void activate(thread, true);
     if (!id)
-      void generateTitles(
-        agent ?? "fixture",
-        text,
-        !sibling && !taskName?.trim(),
-        shutdown.signal,
-        store.environment,
-      )
+      void generateTitle(agent ?? "fixture", text, shutdown.signal, store.environment)
         .catch(() => undefined)
-        .then((titles) => {
+        .then((title) => {
           if (closed) return;
-          store.applyTitles(thread, titles);
+          store.applyTitle(thread, title);
           notify();
         })
         .catch(() => {

@@ -19,7 +19,7 @@ if(process.argv.includes("exec")||process.argv.includes("--tools")){
  function reply(){
  if(mode()==="hold")return setTimeout(reply,50)
  if(mode()==="invalid")return console.log("invalid")
- write({thread:input.includes("retry test")?"Test payment retries":"Guard Pay clicks",task:"Prevent duplicate orders"})
+ write({thread:input.includes("retry test")?"Test payment retries":"Guard Pay clicks"})
  }
  reply()
  })

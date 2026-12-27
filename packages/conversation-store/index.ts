@@ -805,17 +805,17 @@ CREATE TABLE IF NOT EXISTS __drizzle_migrations(id INTEGER PRIMARY KEY,hash TEXT
       const row = db.prepare("SELECT id FROM threads WHERE draft=?").get(draft);
       if (row) return String(row.id);
     },
-    applyTitles(id: string, titles?: { thread: string; task?: string }) {
+    applyTitle(id: string, title?: string) {
       transaction(() => {
-        if (titles)
+        if (title)
           db.prepare("UPDATE threads SET title=?,auto_title=0 WHERE id=? AND auto_title=1").run(
-            titles.thread,
+            title,
             id,
           );
         const owner = db.prepare("SELECT id FROM tasks WHERE title_source=?").get(id);
-        if (titles?.task && owner)
+        if (title && owner)
           db.prepare("UPDATE tasks SET title=?,title_source=NULL WHERE title_source=?").run(
-            availableTaskTitle(String(owner.id), titles.task),
+            availableTaskTitle(String(owner.id), title),
             id,
           );
         if (owner) assignBadge(db, String(owner.id));

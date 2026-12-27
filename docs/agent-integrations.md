@@ -24,9 +24,9 @@ The mode belongs to the thread and survives restart. Forks inherit it. Existing 
 
 ## Automatic titles
 
-Leave **Task** above the composer blank to generate both titles, or type a name to keep it. Search by name and choose a task to add a sibling. **Add thread to this task** preselects it. Selecting a settled task reopens it only when you send. The inspector shows the task and **Thread actions…** lets you rename either title, including while work is running.
+Leave **Task** above the composer blank to use the first thread’s generated title as the task name, or type a name to keep it. Search by name and choose a task to add a sibling. **Add thread to this task** preselects it. Selecting a settled task reopens it only when you send. The inspector shows the task and **Thread actions…** lets you rename either title, including while work is running.
 
-If an automatically generated task name is taken, Spindle uses the first available suffix starting at `(2)`. The check includes settled tasks and ignores case and surrounding spaces. Typed task names and renames must be unique. Automatic fallback excerpts follow the same numbering rule. On upgrade, the oldest task keeps a duplicate name and later duplicates get the first available suffix. Thread titles are independent.
+If an automatically generated task name is taken, Spindle uses the first available suffix starting at `(2)`. The check includes settled tasks and ignores case and surrounding spaces. Typed task names and renames must be unique. Automatic fallback excerpts follow the same numbering rule. On upgrade, the oldest task keeps a duplicate name and later duplicates get the first available suffix. Renaming either title leaves the other unchanged. A sibling gets its own title and keeps the existing task name.
 
 The opening message also goes to a separate short-lived request with the same client. Codex uses `gpt-5.4-mini` and Claude Code uses `haiku`. This can consume additional provider usage. Simulated mode uses the first few words offline. The server starts the turn immediately and retains a short excerpt if the title request fails, times out after 45 seconds or is interrupted by shutdown. A restart never resubmits the naming request.
 

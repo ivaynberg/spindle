@@ -80,7 +80,8 @@ if (process.argv.includes("--pulls")) {
   });
 }
 if (process.argv.includes("--delivery")) {
-  store.rename(id, "Order exports", true);
+  if (process.argv.includes("--pulls")) store.rename(id, "Order exports", true);
+  else store.applyTitle(id, "Export filtered orders as CSV");
   for (const t of store.taskThreads(task)) if (t.id !== id) store.mark(t.id, true);
   const local = store.begin("Update setup notes");
   store.append(local, { kind: "done", summary: "Local notes" });
@@ -205,7 +206,9 @@ if (process.argv.includes("--plan")) {
 store.close();
 writeFileSync(
   join(home, "gh"),
-  process.argv.includes("--pulls") || process.argv.includes("--plan")
+  process.argv.includes("--pulls") ||
+    process.argv.includes("--plan") ||
+    process.argv.includes("--delivery")
     ? readFileSync(join(import.meta.dirname, "gh-5c.cjs"))
     : `#!/bin/sh
 test ! -f "${home}/offline" || exit 1

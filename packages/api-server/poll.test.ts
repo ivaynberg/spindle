@@ -27,7 +27,7 @@ test("replay across restart records each notice once and leaves thread state unt
   let store = openStore(file, "acme");
   try {
     const id = store.begin("Orders");
-    store.applyTitles(id, { thread: "Orders", task: "Orders" });
+    store.applyTitle(id, "Orders");
     store.append(id, { kind: "done", summary: "ready" });
     const before = store.thread(id),
       history = store.history(id),

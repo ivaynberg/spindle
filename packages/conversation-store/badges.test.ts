@@ -22,7 +22,7 @@ test("siblings and search share a permanent badge even after late naming and man
     const id = db.begin("Opening request");
     const sibling = db.begin("another request", undefined, "fixture", undefined, id);
     expect(db.thread(id).taskBadge).toBeUndefined();
-    db.applyTitles(id, { thread: "Retry payment", task: "Checkout retries" });
+    db.applyTitle(id, "Checkout retries");
     const badge = db.thread(id).taskBadge;
     expect(badge).toMatch(/:CR$/);
     db.rename(sibling, "Payment recovery", true);
@@ -31,11 +31,11 @@ test("siblings and search share a permanent badge even after late naming and man
     expect(db.historySearch("request").map((hit) => hit.taskBadge)).toEqual([badge, badge]);
     const other = db.begin("Pending");
     db.rename(other, "Card refunds", true);
-    db.applyTitles(other, { thread: "Retry payment", task: "Wrong name" });
+    db.applyTitle(other, "Retry payment");
     expect(db.thread(other).taskBadge).toMatch(/:CR$/);
     expect(db.thread(other).taskBadge).not.toEqual(badge);
     const failed = db.begin("Naming failed");
-    db.applyTitles(failed);
+    db.applyTitle(failed);
     expect(db.thread(failed).taskBadge).toMatch(/:NF$/);
   } finally {
     db.close();

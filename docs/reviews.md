@@ -172,6 +172,7 @@ Historical verdicts and revision IDs refer to the original development history. 
 
 | Feature | UX expert | Graphic designer | Software architect | Code complexity reviewer | Final revision |
 | --- | --- | --- | --- | --- | --- |
+| Shared automatic title | [Passed](reviews/phase-shared-title/ux.md) | [Passed](reviews/phase-shared-title/graphic-design.md) | [Passed](reviews/phase-shared-title/architecture.md) | [Passed](reviews/phase-shared-title/complexity.md) | Diff `d8b7b11f` on `71d7d85` |
 | Return-to-thread recap | [Passed](reviews/phase-recap/ux.md) | [Passed](reviews/phase-recap/graphic-design.md) | [Passed](reviews/phase-recap/architecture.md) | [Passed](reviews/phase-recap/complexity.md) | `0f1c0de` (tree `ef8c755f`), integrated in `a6cbc7f` |
 | Animated scroll to bottom | [Passed](reviews/phase-scroll-to-bottom/ux.md) | [Passed](reviews/phase-scroll-to-bottom/graphic-design.md) | [Passed](reviews/phase-scroll-to-bottom/architecture.md) | [Passed](reviews/phase-scroll-to-bottom/complexity.md) | Diff `cff8b61f` on `e8d634d` |
 | Conversation scrolling | [Passed](reviews/phase-conversation-scroll/ux.md) | [Passed](reviews/phase-conversation-scroll/graphic-design.md) | [Passed](reviews/phase-conversation-scroll/architecture.md) | [Passed](reviews/phase-conversation-scroll/complexity.md) | Diff `28a36ca4` on `e8d634d` |
@@ -260,4 +261,14 @@ Reproduce the reviewed content identifier from a clean checkout of `a272012` usi
 
 ```sh
 (git diff --name-only 87063fc; git ls-files --others --exclude-standard) | grep -v '^docs/reviews' | LC_ALL=C sort -u | xargs shasum -a 256 | shasum -a 256
+```
+
+### Shared automatic title verification
+
+All four reviewers passed the [confirmed walkthrough](thread-delivery.html) and implementation. The implementation owner fixed UX-1 by enabling the simulated GitHub PR client for the single-thread demo. Chrome verified offline refresh, focus on Retry and recovery in both delivery scenarios. The palette still distinguishes the task overview and settled thread by their details. The repeated title in the thread detail remains a minor redundancy. No reviewer requested a change to the approved navigation or Settings behavior.
+
+Reproduce the reviewed snapshot including the walkthrough, excluding review records, from the working tree based on `71d7d85`.
+
+```sh
+(git diff --name-only 71d7d85; echo docs/thread-delivery.html) | grep -v '^docs/reviews' | LC_ALL=C sort -u | xargs shasum -a 256 | shasum -a 256
 ```

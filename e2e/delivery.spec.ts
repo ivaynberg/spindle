@@ -2,25 +2,66 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { openSession } from "./session";
 
-test("waiting for delivery opens the overview and starts a standard sibling only on send", async ({
-  page,
-}) => {
+function launchDelivery(...options: string[]) {
   test.setTimeout(60000);
-  const child = spawn(
+  return spawn(
     process.execPath,
     [
       "--import",
       "tsx",
       "tools/demo-5a.mjs",
       process.env.DELIVERY_PORT ?? "14659",
-      "--pulls",
+      ...options,
       "--delivery",
     ],
     { stdio: ["ignore", "pipe", "inherit"] },
   );
+}
+
+async function checkRefreshRecovery(page: Page, home: string) {
+  const overview = page.locator(".task-overview");
+  writeFileSync(join(home, "offline"), "");
+  await overview.getByRole("button", { name: "Refresh" }).click();
+  await expect(overview.getByRole("alert")).toContainText("Showing saved history");
+  await expect(overview.getByRole("button", { name: "Retry" })).toBeFocused();
+  rmSync(join(home, "offline"));
+  await overview.getByRole("button", { name: "Retry" }).click();
+  await expect(overview.getByRole("button", { name: "Refresh" })).toBeEnabled();
+}
+
+test("an automatic title follows one thread into Delivery", async ({ page }) => {
+  const child = launchDelivery();
+  try {
+    const { url, id, task, home } = JSON.parse(String((await once(child.stdout, "data"))[0]));
+    await openSession(page, url);
+    await page.goto(new URL(`/thread/${id}`, url).href);
+    const title = "Export filtered orders as CSV";
+    await expect(page.locator("#thread-title")).toHaveText(title);
+    for (const name of ["Thread actions…", "Settle thread…", "Settle thread"])
+      await page.getByRole("button", { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/task/${task}$`), { timeout: 15000 });
+    await expect(page.locator("#thread-title")).toHaveText(title);
+    await expect(page.locator("nav .delivery a")).toHaveAttribute("title", title);
+    await checkRefreshRecovery(page, home);
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.getByRole("combobox", { name: "Search commands" }).fill(title);
+    const results = page.getByRole("option").filter({ hasText: title });
+    await expect(results.filter({ hasText: "Task · Waiting for delivery" })).toBeVisible();
+    await results.filter({ hasText: "Settled" }).click();
+    await expect(page).toHaveURL(new RegExp(`/thread/${id}$`));
+  } finally {
+    child.kill();
+    await once(child, "exit");
+  }
+});
+
+test("waiting for delivery opens the overview and starts a standard sibling only on send", async ({
+  page,
+}) => {
+  const child = launchDelivery("--pulls");
   try {
     const { url, id, task, home } = JSON.parse(String((await once(child.stdout, "data"))[0]));
     await openSession(page, url);
@@ -55,13 +96,7 @@ test("waiting for delivery opens the overview and starts a standard sibling only
     await expect(overview.locator("details")).toHaveCount(3);
     await expect(overview.locator('a[href^="/thread/"]')).toHaveCount(2);
     await expect(overview).toContainText("Merge queued");
-    writeFileSync(join(home, "offline"), "");
-    await click("Refresh");
-    await expect(overview.getByRole("alert")).toContainText("Showing saved history");
-    await expect(overview.getByRole("button", { name: "Retry" })).toBeFocused();
-    rmSync(join(home, "offline"));
-    await click("Retry");
-    await expect(overview.getByRole("button", { name: "Refresh" })).toBeEnabled();
+    await checkRefreshRecovery(page, home);
     await overview.getByRole("link", { name: /Export orders/ }).click();
     await expect(delivery).toHaveCount(1);
     await click("Reopen thread");
