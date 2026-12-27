@@ -172,6 +172,7 @@ Historical verdicts and revision IDs refer to the original development history. 
 
 | Feature | UX expert | Graphic designer | Software architect | Code complexity reviewer | Final revision |
 | --- | --- | --- | --- | --- | --- |
+| Return-to-thread recap | [Passed](reviews/phase-recap/ux.md) | [Passed](reviews/phase-recap/graphic-design.md) | [Passed](reviews/phase-recap/architecture.md) | [Passed](reviews/phase-recap/complexity.md) | `0f1c0de` (tree `ef8c755f`), integrated in `a6cbc7f` |
 | Animated scroll to bottom | [Passed](reviews/phase-scroll-to-bottom/ux.md) | [Passed](reviews/phase-scroll-to-bottom/graphic-design.md) | [Passed](reviews/phase-scroll-to-bottom/architecture.md) | [Passed](reviews/phase-scroll-to-bottom/complexity.md) | Diff `cff8b61f` on `e8d634d` |
 | Conversation scrolling | [Passed](reviews/phase-conversation-scroll/ux.md) | [Passed](reviews/phase-conversation-scroll/graphic-design.md) | [Passed](reviews/phase-conversation-scroll/architecture.md) | [Passed](reviews/phase-conversation-scroll/complexity.md) | Diff `28a36ca4` on `e8d634d` |
 | Agent environment variables | [Passed](reviews/phase-environment/ux.md) | [Passed](reviews/phase-environment/graphic-design.md) | [Passed](reviews/phase-environment/architecture.md) | [Passed](reviews/phase-environment/complexity.md) | Tree `d99adf5` |
