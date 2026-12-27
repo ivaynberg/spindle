@@ -23,10 +23,14 @@ test("pin in both modes, recover a failed reorder and navigate via shortcuts", a
     await page.setViewportSize({ width: 390, height: 850 });
     await page.route("**/api/editPin*", (r) => r.abort(), { times: 1 });
     await button(/^Move Checkout reliability up/).click();
-    await expect(button(/^Retry$/)).toBeInViewport({ ratio: 1 });
-    await expect(button(/^Dismiss$/)).toBeInViewport({ ratio: 1 });
+    const alert = page.getByRole("alert").filter({ hasText: "Couldn’t save pins" });
+    const retry = alert.getByRole("button", { name: "Retry", exact: true });
+    await expect(retry).toBeInViewport({ ratio: 1 });
+    await expect(alert.getByRole("button", { name: "Dismiss", exact: true })).toBeInViewport({
+      ratio: 1,
+    });
     await expect(links.first()).toContainText("Check for duplicate");
-    await button(/^Retry$/).click();
+    await retry.click();
     await expect(links.first()).toContainText("Checkout reliability");
     await page.setViewportSize({ width: 1280, height: 850 });
     await page.reload();
