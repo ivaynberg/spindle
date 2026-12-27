@@ -113,8 +113,16 @@ test("standalone recovery and coherent UI updates preserve a single history and 
       },
     );
     writeFileSync(index, updated);
-    await app.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-    await app.getByRole("button", { name: "Later", exact: true }).click();
+    // A first check can still be in flight immediately after sign-in.
+    const later = app.getByRole("button", { name: "Later", exact: true });
+    await expect
+      .poll(async () => {
+        if (await later.isVisible()) return true;
+        await app.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+        return false;
+      })
+      .toBe(true);
+    await later.click();
     await expect(draft).toBeFocused();
     await app.getByRole("button", { name: "Update available" }).click();
     await app
