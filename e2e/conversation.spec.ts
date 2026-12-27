@@ -816,6 +816,40 @@ test("a malformed naming result keeps an editable excerpt and never retries the 
   }
 });
 
+test("a reply arriving during the first history request survives a stale response", async ({
+  page,
+}) => {
+  const home = mkdtempSync(join(tmpdir(), "spindle-history-"));
+  installProviders(home);
+  writeFileSync(join(home, "mode"), "queue");
+  const server = await launch(home, `${home}:${process.env.PATH}`);
+  try {
+    await openSession(page, server.url);
+    const snapshot = Promise.withResolvers<() => Promise<void>>();
+    await page.route(
+      "**/api/history?*",
+      async (route) => {
+        const response = await route.fetch();
+        snapshot.resolve(() => route.fulfill({ response }));
+      },
+      { times: 1 },
+    );
+    await page.getByRole("combobox", { name: "Client", exact: true }).selectOption("codex");
+    await page.getByLabel("Message", { exact: true }).fill("Review payment flow");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    // Let the turn finish while the initial, user-only snapshot is still in flight.
+    const deliverStaleSnapshot = await snapshot.promise;
+    writeFileSync(join(home, "mode"), "ok");
+    await expect(page.locator(".assistant")).toContainText("Example response");
+    await deliverStaleSnapshot();
+    await expect(page.locator(".user")).toHaveText("Review payment flow");
+    await expect(page.locator(".assistant")).toContainText("Example response");
+  } finally {
+    await server.stop();
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test("two pending names claim distinct suffixes once and retain them after restart", async ({
   page,
   context,
@@ -1426,7 +1460,7 @@ test("parallel work limits are server-wide, validated and independent of queued 
     await expect(page.getByText(/Waiting for a Simulated slot/)).toBeVisible();
     await page.getByLabel("Message", { exact: true }).fill("Check totals");
     await button("Queue for next turn").click();
-    await expect(page.getByText("Check totals", { exact: true })).toBeVisible();
+    await expect(page.locator(".queued-text")).toHaveText("Check totals");
     await button("Settings").click();
     await button("Parallel work").click();
     await expect(slots).toHaveValue("1");

@@ -483,6 +483,10 @@ function Conversation({
   const key = ["history", id];
   const events = useQuery({
     queryKey: key,
+    // Without cached data, invalidations reuse the first in-flight request and
+    // can miss a reply that arrived after its snapshot. Allow it to be replaced.
+    initialData: [],
+    initialDataUpdatedAt: 0,
     enabled: Boolean(id),
     queryFn: async () => {
       const saved =
@@ -497,7 +501,8 @@ function Conversation({
       return saved.concat(next);
     },
   });
-  const projected = useMemo(() => project(events.data ?? []), [events.data]);
+  const hasHistory = events.dataUpdatedAt > 0;
+  const projected = useMemo(() => project(events.data), [events.data]);
   const working = Boolean(thread?.waitingOn) || projected.working;
   const { rows, cursor } = projected;
 
@@ -623,7 +628,7 @@ function Conversation({
     (working && queue.disabled) ||
     send.isPending ||
     !text.trim() ||
-    Boolean(id && !events.data);
+    Boolean(id && !hasHistory);
   return (
     <>
       {!id ? (
@@ -635,14 +640,14 @@ function Conversation({
             <p>Send a message to start a thread. You can add repositories later.</p>
           </div>
         </article>
-      ) : events.isError && !events.data ? (
+      ) : events.isError && !hasHistory ? (
         <article>
           <p role="alert">Unable to load this conversation.</p>
           <Button variant="outline" onClick={() => events.refetch()}>
             Try again
           </Button>
         </article>
-      ) : events.isPending ? (
+      ) : !hasHistory ? (
         <article>Loading conversation…</article>
       ) : (
         <TranscriptView
@@ -782,7 +787,7 @@ function Conversation({
             }}
           />
           {!online && <p role="status">Reconnecting. Your draft stays here.</p>}
-          {events.isError && events.data && (
+          {events.isError && hasHistory && (
             <p role="alert">
               Updates paused.{" "}
               <Button variant="outline" onClick={() => events.refetch()}>
