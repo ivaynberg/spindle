@@ -294,7 +294,7 @@ function useResults(
         });
     for (const action of actions)
       if (matches(action.label) || (action.run === notifications && matches(action.detail)))
-        items.push({ ...action, id: action.detail });
+        items.push({ ...action, id: `action:${action.label}:${action.detail}` });
   }
   let status = "";
   if (messages) {
