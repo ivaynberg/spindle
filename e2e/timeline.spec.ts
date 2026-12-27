@@ -68,6 +68,8 @@ test("prompt timeline previews, jumps, retries and preserves the draft", async (
     await find.fill("smallest");
     await find.press("Enter");
     await expect(prompts.nth(1)).toBeFocused();
+    // During fade-out the button can still be visible but unavailable in the palette.
+    await expect(bottom).toBeEnabled();
     await expect(bottom).toBeVisible();
     await page.keyboard.press("ControlOrMeta+k");
     await page.getByRole("combobox", { name: "Search commands" }).fill("scroll to bottom");
