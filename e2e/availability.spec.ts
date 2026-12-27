@@ -16,8 +16,8 @@ async function start(home: string) {
       "-e",
       `
     import {serve} from "@spindle/api-server";
-    const stop=serve(process.env.DB,process.env.WEB,15761);
-    process.once("SIGTERM",stop);
+    const stop=serve(process.env.DB,process.env.WEB,Number(process.env.SPINDLE_UI_TEST_PORT ?? 15761), url => process.send(url));
+    process.once("disconnect",stop);
   `,
     ],
     {
@@ -27,16 +27,21 @@ async function start(home: string) {
         DB: join(home, "test.sqlite"),
         WEB: join(home, "web"),
       },
-      stdio: ["ignore", "pipe", "inherit"],
+      stdio: ["ignore", "ignore", "inherit", "ipc"],
     },
   );
-  const [data] = await once(child.stdout, "data");
+  const [data] = await Promise.race([
+    once(child, "message"),
+    once(child, "exit").then(() => {
+      throw Error("Fixture server failed to start");
+    }),
+  ]);
   return {
     url: String(data).trim(),
     stop: async () => {
       if (child.exitCode !== null || child.signalCode !== null) return;
       const done = once(child, "exit");
-      child.kill();
+      child.disconnect();
       await done;
     },
   };
