@@ -294,6 +294,12 @@ export function serve(
     polling,
   );
   const api = router({
+    listPins: store.pins.list,
+    editPin(input) {
+      const result = store.pins.edit(input);
+      for (const client of sockets.clients) if (client.readyState === 1) client.send("pins");
+      return result;
+    },
     decide(id, d) {
       schedule(store.assignments.decide(id, d, life.assertIdle));
     },

@@ -8,6 +8,10 @@ Open Settings from the sidebar footer or ⌘, (Ctrl+, elsewhere). Start on Gener
 
 Edits form one draft across sections. Preview theme immediately. **Reset section** stages only that section’s factory values. **Save changes** commits all changed fields and closes. Disable it when unchanged. Cancel, Escape and close discard the draft and reverse the preview. A failed save keeps the draft open with an inline explanation and retry. Opening or dismissing must preserve composer text, review drafts, scroll, thread selection and running work.
 
+## Sidebar pins
+
+The grouping preference applies to the attention groups. Both views share one pin order saved directly for the Spindle user. Resetting browser preferences leaves pins intact. Use the configured palette shortcut or Commands to pin or unpin the selected task overview or thread.
+
 ## Preferences for this build
 
 Bold values are factory defaults. Existing rows identify settings inherited from earlier builds. All rows in the following table apply to this browser profile and origin. Keep the quick controls available in their existing locations.

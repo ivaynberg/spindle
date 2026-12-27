@@ -21,6 +21,7 @@ import { environmentStore } from "./environment";
 import { executionStore, type Request } from "./execution";
 import { mergeStore } from "./merges";
 import { trustStore } from "./organizations";
+import { pinStore } from "./pins";
 import { pullStore, waitingTasks } from "./pulls";
 import { questionStore } from "./questions";
 import { resultRetention } from "./retention";
@@ -784,6 +785,7 @@ CREATE TABLE IF NOT EXISTS __drizzle_migrations(id INTEGER PRIMARY KEY,hash TEXT
     delivery,
     merges: mergeStore(db),
     archive,
+    pins: pinStore(db, transaction),
     pulls: pullStore(db, updateCompletion, delivery.sync),
     documents: documentStore(db, transaction),
     ...environmentStore(db),

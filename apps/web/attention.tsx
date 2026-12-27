@@ -2,6 +2,7 @@ import type { Thread } from "@spindle/api-contracts";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
+import { Pinned, PinRow } from "./pins";
 import { quickChange, usePrefs } from "./preferences";
 import { TaskBadge, threadIdentity } from "./task-badge";
 import { state, states, ThreadStatus } from "./thread-status";
@@ -23,14 +24,16 @@ function Delivery({ items }: { items: Thread[] }) {
           d.queued && `${d.queued} queued`,
         ].filter(Boolean);
         return (
-          <Link key={t.task} to={`/task/${t.task}`} title={t.taskTitle}>
-            <span className="badge-heading">
-              <TaskBadge value={t.taskBadge} />
-              <TaskLabel title={t.taskTitle} />
-            </span>
-            <small>Waiting for delivery</small>
-            <small>{counts.join(" · ")}</small>
-          </Link>
+          <PinRow key={t.task} kind="task" t={t}>
+            <Link to={`/task/${t.task}`} title={t.taskTitle}>
+              <span className="badge-heading">
+                <TaskBadge value={t.taskBadge} />
+                <TaskLabel title={t.taskTitle} />
+              </span>
+              <small>Waiting for delivery</small>
+              <small>{counts.join(" · ")}</small>
+            </Link>
+          </PinRow>
         );
       })}
     </div>
@@ -80,30 +83,32 @@ function Row({ t }: { t: Thread }) {
   const description = useId();
   const identity = threadIdentity(t);
   return (
-    <Link
-      {...identity}
-      aria-describedby={`${description}-task ${description}`}
-      to={`/thread/${t.id}`}
-    >
-      <i className={state(t) === 1 ? "busy" : "waiting"} />
-      <TaskBadge value={t.taskBadge} />
-      <span hidden id={`${description}-task`}>
-        {identity["aria-description"]}
-      </span>
-      <span className="thread-summary">
-        <span className="thread-label">
-          {t.title.length > 24 ? (
-            <>
-              <span>{t.title.slice(0, -10)}</span>
-              <span>{t.title.slice(-10)}</span>
-            </>
-          ) : (
-            t.title
-          )}
+    <PinRow t={t}>
+      <Link
+        {...identity}
+        aria-describedby={`${description}-task ${description}`}
+        to={`/thread/${t.id}`}
+      >
+        <i className={state(t) === 1 ? "busy" : "waiting"} />
+        <TaskBadge value={t.taskBadge} />
+        <span hidden id={`${description}-task`}>
+          {identity["aria-description"]}
         </span>
-        <ThreadStatus identity={identity.title} thread={t} id={description} />
-      </span>
-    </Link>
+        <span className="thread-summary">
+          <span className="thread-label">
+            {t.title.length > 24 ? (
+              <>
+                <span>{t.title.slice(0, -10)}</span>
+                <span>{t.title.slice(-10)}</span>
+              </>
+            ) : (
+              t.title
+            )}
+          </span>
+          <ThreadStatus identity={identity.title} thread={t} id={description} />
+        </span>
+      </Link>
+    </PinRow>
   );
 }
 export function Attention({ threads }: { threads: Thread[] }) {
@@ -165,6 +170,7 @@ export function Attention({ threads }: { threads: Thread[] }) {
           Group by {byTask ? "thread" : "task"} ⇄
         </button>
       )}
+      <Pinned threads={threads} />
       {[0, 1, null, 2, 3].map((n) => {
         if (n === null)
           return delivery.length ? <Delivery key="delivery" items={delivery} /> : null;
@@ -183,13 +189,15 @@ export function Attention({ threads }: { threads: Thread[] }) {
             </h3>
             {n === 0 &&
               questions.map((t) => (
-                <Link className="delivery-question" key={t.task} to={`/delivery/${t.task}`}>
-                  <span className="badge-heading">
-                    <TaskBadge value={t.taskBadge} />
-                    <TaskLabel title={t.taskTitle} />
-                  </span>
-                  <small>Delivery · Needs input</small>
-                </Link>
+                <PinRow key={t.task} kind="task" t={t}>
+                  <Link className="delivery-question" to={`/delivery/${t.task}`}>
+                    <span className="badge-heading">
+                      <TaskBadge value={t.taskBadge} />
+                      <TaskLabel title={t.taskTitle} />
+                    </span>
+                    <small>Delivery · Needs input</small>
+                  </Link>
+                </PinRow>
               ))}
             {[...Map.groupBy(items, (t) => t.task)].map(([task, group]) => {
               const first = group.toSorted((a, b) => state(a) - state(b))[0];
@@ -197,10 +205,12 @@ export function Attention({ threads }: { threads: Thread[] }) {
               const k = byTask ? `task-${task}` : label + task;
               return (
                 <div key={k} className="family">
-                  <Link to={`/task/${task}`} aria-label={first.taskTitle} title={first.taskTitle}>
-                    <TaskBadge value={first.taskBadge} />
-                    <TaskLabel title={first.taskTitle} />
-                  </Link>
+                  <PinRow kind="task" t={first}>
+                    <Link to={`/task/${task}`} aria-label={first.taskTitle} title={first.taskTitle}>
+                      <TaskBadge value={first.taskBadge} />
+                      <TaskLabel title={first.taskTitle} />
+                    </Link>
+                  </PinRow>
                   <Folder
                     k={k}
                     label={
