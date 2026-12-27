@@ -82,12 +82,13 @@ test("standalone recovery and coherent UI updates preserve a single history and 
     await app.getByRole("button", { name: "Retry", exact: true }).click();
     await app.reload();
     await expect(app.getByRole("heading", { name: "Can’t connect to Spindle" })).toBeVisible();
-    const retry = app.getByRole("link", { name: "Retry" });
+    const retry = app.getByRole("button", { name: "Retry" });
     await retry.click();
-    await expect(retry).toBeVisible();
+    await expect(app.getByText(/Still disconnected/)).toBeVisible();
     server = await start(home);
     await retry.click();
     const link = app.getByLabel("Launch link");
+    await expect(app.getByText(/Open the launch link printed/)).toHaveCount(0);
     await link.fill("https://example.org/#bad");
     await app.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(app.getByText(/Check the link/)).toBeVisible();
@@ -109,13 +110,16 @@ test("standalone recovery and coherent UI updates preserve a single history and 
     writeFileSync(index, updated);
     await app.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await app.getByRole("button", { name: "Later", exact: true }).click();
+    await expect(draft).toBeFocused();
     await app.getByRole("button", { name: "Update available" }).click();
     await app
       .locator("input[type=file]")
       .setInputFiles({ name: "draft.txt", mimeType: "text/plain", buffer: Buffer.from("sample") });
     const reload = app.getByRole("button", { name: "Reload", exact: true });
-    await reload.click();
+    await reload.focus();
+    await reload.press("Enter");
     await expect(app.getByText(/remove unsent attachments/)).toBeVisible();
+    await expect(reload).toBeFocused();
     await app.getByRole("button", { name: "Remove draft.txt" }).click();
     const css = join(home, "web/assets/next.css");
     const styles = readFileSync(css);
@@ -124,6 +128,29 @@ test("standalone recovery and coherent UI updates preserve a single history and 
     await expect(app.getByText(/Update unavailable/)).toBeVisible();
     await expect(draft).toHaveValue("Please test quoted fields");
     writeFileSync(css, styles);
+    const held = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    await app.route(
+      "**/assets/next.css",
+      async (route) => {
+        held.resolve();
+        await release.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    await reload.click();
+    await held.promise;
+    await app.getByRole("button", { name: "Settings", exact: true }).click();
+    const settings = app.getByRole("dialog");
+    await settings.getByRole("button", { name: "Dark", exact: true }).click();
+    release.resolve();
+    await expect(reload).toBeEnabled();
+    await expect(settings.getByRole("button", { name: "Dark", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await settings.getByRole("button", { name: "Cancel", exact: true }).click();
     await reload.click();
     await expect(app.locator('script[src="/assets/next.js"]')).toHaveCount(1);
     await expect(app.locator('link[href="/assets/next.css"]')).toHaveCount(1);

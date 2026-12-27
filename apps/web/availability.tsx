@@ -1,6 +1,6 @@
 import { Button } from "@spindle/ui-primitives";
 import { useIsMutating } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Connection, exchange, queryClient } from "./client";
 import "./availability.css";
 
@@ -28,6 +28,7 @@ function Update() {
   const [later, defer] = useState(false);
   const [warning, warn] = useState("");
   const [checking, setChecking] = useState(false);
+  const pending = useRef<AbortController>(undefined);
   const busy = useIsMutating() > 0;
   useEffect(() => {
     let current: AbortController | undefined;
@@ -49,21 +50,23 @@ function Update() {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
       current?.abort();
+      pending.current?.abort();
     };
   }, []);
   if (!ready) return null;
-  if (later)
-    return (
-      <div className="availability">
-        <Button variant="ghost" onClick={() => defer(false)}>
-          Update available
-        </Button>
-      </div>
-    );
   async function reload() {
+    if (checking || busy) return;
+    const route = location.href;
+    const controller = new AbortController();
+    pending.current = controller;
     setChecking(true);
-    const available = await changed(AbortSignal.timeout(5000)).catch(() => false);
+    const available = await changed(
+      AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
+    ).catch(() => false);
+    if (controller.signal.aborted) return;
     setChecking(false);
+    if (location.href !== route || document.hidden || document.querySelector("dialog[open]"))
+      return;
     if (!available) {
       warn("Update unavailable. Try again in a moment.");
       return;
@@ -83,15 +86,27 @@ function Update() {
   }
   return (
     <div className="availability">
-      <span role="status">
-        {warning || "Spindle update ready. Your message draft will stay here."}
-      </span>
-      <Button variant="ghost" disabled={checking} onClick={() => defer(true)}>
-        Later
+      {!later && (
+        <span role="status">
+          {warning || "Spindle update ready. Your message draft will stay here."}
+        </span>
+      )}
+      <Button
+        variant="ghost"
+        disabled={checking}
+        onClick={() => {
+          defer(!later);
+          warn("");
+          if (!later) document.querySelector<HTMLTextAreaElement>("[data-saved-draft]")?.focus();
+        }}
+      >
+        {later ? "Update available" : "Later"}
       </Button>
-      <Button disabled={busy || checking} onClick={reload}>
-        Reload
-      </Button>
+      {!later && (
+        <Button disabled={busy} aria-disabled={checking} onClick={reload}>
+          {checking ? "Checking…" : "Reload"}
+        </Button>
+      )}
     </div>
   );
 }

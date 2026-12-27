@@ -398,7 +398,7 @@ function Screen() {
               <p>{threads.isPending ? "Loading task…" : "Task unavailable."}</p>
             )
           ) : id && threads.isError && !threads.data ? (
-            <p>Open the launch link printed by the server to sign in.</p>
+            online && <p role="alert">Could not load this thread.</p>
           ) : id && threads.data && !active ? (
             <p>Thread unavailable.</p>
           ) : (
