@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -118,6 +119,13 @@ export function serve(
     if (store.questions.expire()) notify();
     for (const id of store.questions.targets()) void deliverQuestion(id);
   }
+  const idleTimer = setInterval(
+    () =>
+      void turns
+        .compactIdle(life.assertIdle)
+        .catch(() => console.warn("Idle compaction check failed.")),
+    60000,
+  ).unref();
   const questionTimer = setInterval(dispatchQuestions, 1000);
 
   // One durable queue per first turn. Only its current failed item can be resumed.
@@ -215,6 +223,21 @@ export function serve(
 
     if (id) {
       const t = life.available(id);
+      // The client can still see an idle composer while a background turn starts.
+      if (
+        t.working &&
+        !compact &&
+        !attachmentIds.length &&
+        !references?.length &&
+        t.execution?.state === "running" &&
+        !t.execution.stopping &&
+        store.isIdleTurn(id)
+      ) {
+        const queue = store.queue(id);
+        store.replaceQueue(id, { ...queue, items: [...queue.items, { id: randomUUID(), text }] });
+        notify();
+        return id;
+      }
       if (t.working) throw Error("Thread busy");
       life.review(id, "turn", true);
     }
@@ -328,7 +351,13 @@ export function serve(
       notify(result.expired > 0);
       return result.settings;
     },
+    updateIdle(input) {
+      const saved = store.idle.update(input);
+      notify();
+      return saved;
+    },
     settings: () => ({
+      idle: store.idle.policy(),
       environment: store.environment(),
       polling: store.pulls.polling(),
       archive: store.archive.settings(),
@@ -530,6 +559,7 @@ export function serve(
   return () => {
     closed = true;
     clearInterval(questionTimer);
+    clearInterval(idleTimer);
     clearInterval(retentionTimer);
     shutdown.abort();
     staging.close();

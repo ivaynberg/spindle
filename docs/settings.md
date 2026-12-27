@@ -8,6 +8,14 @@ Open Settings from the sidebar footer or ⌘, (Ctrl+, elsewhere). Start on Gener
 
 Edits form one draft across sections. Preview theme immediately. **Reset section** stages only that section’s factory values. **Save changes** commits all changed fields and closes. Disable it when unchanged. Cancel, Escape and close discard the draft and reverse the preview. A failed save keeps the draft open with an inline explanation and retry. Opening or dismissing must preserve composer text, review drafts, scroll, thread selection and running work.
 
+## Idle context compaction
+
+**Settings → Agents → Idle context compaction** applies to every thread on this server. It defaults to **Off** because native compaction can consume provider quota. Choose **On** and save to let Spindle compact supported sessions after 15 idle minutes when reported context usage reaches 80%. Turn it off to prevent new idle requests. An operation already running can finish.
+
+Search ⌘K for **Idle context compaction** to focus the setting. **Compact now** runs the current thread’s native `/compact` command independently of the policy. It requires a supported, available session. A saved text draft stays in the composer.
+
+A prompt sent before dispatch takes priority. During compaction, plain text can queue for the next turn. Original messages remain readable. If compaction fails, check the queue before retrying. A server restart may require verifying the interrupted operation before continuing.
+
 ## Preferences for this build
 
 Bold values are factory defaults. Existing rows identify settings inherited from earlier builds. All rows in the following table apply to this browser profile and origin. Keep the quick controls available in their existing locations.

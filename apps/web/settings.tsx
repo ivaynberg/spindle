@@ -79,7 +79,7 @@ const choices = {
 };
 
 export function useSettings(online: boolean) {
-  const [open, setOpen] = useState<Tab | "Environment">();
+  const [open, setOpen] = useState<Tab | "Environment" | "Idle">();
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
@@ -98,6 +98,7 @@ export function useSettings(online: boolean) {
     openHistory: () => setOpen("History"),
     openNotifications: () => setOpen("Notifications"),
     openShortcuts: () => setOpen("Shortcuts"),
+    openIdle: () => setOpen("Idle"),
     openEnvironment: () => setOpen("Environment"),
     openAgents: () => setOpen("Agents"),
     button: (
@@ -114,7 +115,8 @@ export function useSettings(online: boolean) {
         </Button>
         {open && (
           <SettingsDialog
-            initialTab={open === "Environment" ? "Agents" : open}
+            focusIdle={open === "Idle"}
+            initialTab={open === "Idle" || open === "Environment" ? "Agents" : open}
             focusEnvironment={open === "Environment"}
             online={online}
             close={() => setOpen(undefined)}
@@ -128,8 +130,10 @@ function SettingsDialog({
   close,
   online,
   initialTab,
+  focusIdle,
   focusEnvironment,
 }: {
+  focusIdle: boolean;
   focusEnvironment: boolean;
   initialTab: Tab;
   online: boolean;
@@ -153,6 +157,9 @@ function SettingsDialog({
     refetchOnMount: "always",
   });
   const remote = server.data;
+  const [idle, setIdle] = useState<NonNullable<typeof remote>["idle"]>();
+  const idleStale = !!idle && idle.revision !== remote?.idle.revision;
+  const idleChanged = !!idle && idle.enabled !== remote?.idle.enabled;
   const environment = useEnvironment(remote?.environment);
   const [archive, setArchive] = useState<{ days: number | null; revision: number }>();
   const policy = archive ?? remote?.archive;
@@ -219,20 +226,25 @@ function SettingsDialog({
       usePrefs.setState({ preview: undefined });
     };
   }, []);
-  const focusPending = useRef(focusEnvironment);
+  const focusPending = useRef(focusEnvironment || focusIdle);
   useLayoutEffect(() => {
     if (focusPending.current && remote) {
       focusPending.current = false;
-      ref.current?.querySelector<HTMLInputElement>("#environment-patterns")?.focus();
+      ref.current
+        ?.querySelector<HTMLElement>(focusIdle ? "#idle-policy" : "#environment-patterns")
+        ?.focus();
     }
-  }, [remote]);
+  }, [remote, focusIdle]);
   function edit(values: Partial<Preferences>) {
     if (values.palette || values.stopTurn) setShortcutError("");
     setDraft({ ...draft, ...values });
     if (values.theme) usePrefs.setState({ preview: values.theme });
   }
   function reset() {
-    if (tab === "Agents") environment.reset();
+    if (tab === "Agents") {
+      environment.reset();
+      if (remote) setIdle({ ...remote.idle, enabled: false });
+    }
     if (tab === "History" && remote) {
       editPeriod(7);
       setArchive({ ...remote.archive, days: null });
@@ -315,6 +327,16 @@ function SettingsDialog({
         await environment.save();
         savedSections += "Environment saved. ";
       }
+      if (idle && idleChanged) {
+        failure = "Couldn’t save idle compaction. Check the connection and retry.";
+        const saved = await api.updateIdle.mutate(idle);
+        queryClient.setQueryData<typeof remote>(
+          ["settings"],
+          (old) => old && { ...old, idle: saved },
+        );
+        setIdle(undefined);
+        savedSections += "Idle compaction saved. ";
+      }
       failure = "";
       savePrefs(changes, base);
       if (changes.ciMac === "on" || changes.inputMac === "on" || changes.commentMac === "on")
@@ -332,6 +354,7 @@ function SettingsDialog({
   const disconnected = !online || !hasNetwork || server.isPaused || server.isError;
   const unavailable = disconnected || !remote;
   const dirty =
+    idleChanged ||
     environment.changed ||
     archiveChanged ||
     pollChanged ||
@@ -341,6 +364,8 @@ function SettingsDialog({
     Object.keys(changes).length > 0;
   const canSave =
     dirty &&
+    !idleStale &&
+    !(idleChanged && unavailable) &&
     !environment.blocked &&
     !(environment.changed && unavailable) &&
     !busy &&
@@ -638,6 +663,29 @@ function SettingsDialog({
               </>
             )}
             {tab === "Agents" && (
+              <div className="setting-row">
+                <div>
+                  <label htmlFor="idle-policy">Idle context compaction</label>
+                  <p id="idle-help">
+                    For all threads on this server. Compact supported sessions after 15 idle minutes
+                    at 80% context usage or more. May consume quota.
+                  </p>
+                </div>
+                <select
+                  id="idle-policy"
+                  aria-describedby="idle-help"
+                  disabled={unavailable || idleStale}
+                  value={(idle ?? remote?.idle)?.enabled ? "on" : "off"}
+                  onChange={(e) =>
+                    remote && setIdle({ ...remote.idle, enabled: e.target.value === "on" })
+                  }
+                >
+                  <option value="off">Off</option>
+                  <option value="on">On</option>
+                </select>
+              </div>
+            )}
+            {tab === "Agents" && (
               <p className="settings-note" role="status">
                 {draft.agent === "fixture"
                   ? "Simulated replies use sample text. No provider account or repository access is needed."
@@ -683,6 +731,14 @@ function SettingsDialog({
           </div>
         </fieldset>
       </div>
+      {idleStale && (
+        <div role="alert">
+          Idle compaction changed elsewhere.{" "}
+          <Button variant="outline" onClick={() => setIdle(undefined)}>
+            Reload idle policy
+          </Button>
+        </div>
+      )}
       {environment.stale && (
         <div role="alert">
           Environment rules changed elsewhere.{" "}

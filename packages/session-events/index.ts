@@ -24,6 +24,7 @@ export const activity = z.discriminatedUnion("kind", [
     kind: z.literal("user"),
     questionTurn: z.boolean().optional(),
     assignment: z.string().optional(),
+    idle: z.literal(true).optional(),
     compact: z.literal(true).optional(),
     references: z.array(resolvedReference).max(8).optional(),
     attachments: z

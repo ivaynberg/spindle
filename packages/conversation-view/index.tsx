@@ -107,7 +107,7 @@ export function TranscriptView({
             if (row.role === "user" && row.compact)
               return working && row === lastUser && !waiting ? (
                 <div role="status" className="context-note" key={row.id}>
-                  Compacting context…
+                  {row.idle ? "Compacting context automatically…" : "Compacting context…"}
                 </div>
               ) : null;
             if (row.role === "sibling")

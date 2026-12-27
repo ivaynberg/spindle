@@ -19,6 +19,7 @@ import { deliveryStore } from "./delivery";
 import { documentStore } from "./documents";
 import { environmentStore } from "./environment";
 import { executionStore, type Request } from "./execution";
+import { idleStore } from "./idle";
 import { mergeStore } from "./merges";
 import { trustStore } from "./organizations";
 import { pullStore, waitingTasks } from "./pulls";
@@ -722,6 +723,8 @@ CREATE TABLE IF NOT EXISTS __drizzle_migrations(id INTEGER PRIMARY KEY,hash TEXT
         });
       },
     },
+    idle: idleStore(db, execution, transaction, insert),
+    isIdleTurn: (id: string) => !!latestPrompt(id).prompt.idle,
     scheduling: {
       reserveReview: execution.reserveReview,
       limits: execution.limits,

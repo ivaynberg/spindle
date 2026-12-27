@@ -65,6 +65,7 @@ function Screen() {
   const previous = useRef<Selection | undefined>(undefined);
   const trigger = useRef<HTMLButtonElement>(null);
   const match = selection?.thread === id ? selection : undefined;
+  const [compact, setCompact] = useState<{ id: string; run: () => void }>();
   const [palette, setPalette] = useState<PaletteState>();
   const restore = useRef<PaletteState | undefined>(undefined);
   function back() {
@@ -280,6 +281,17 @@ function Screen() {
             search(true);
           }}
           notifications={settings.openNotifications}
+          idle={settings.openIdle}
+          compact={
+            compact &&
+            compact.id === active?.id &&
+            !active.working &&
+            !searching &&
+            !reviewing &&
+            online
+              ? compact.run
+              : undefined
+          }
           environment={settings.openEnvironment}
           settings={settings.openShortcuts}
         />
@@ -386,6 +398,8 @@ function Screen() {
           ) : (
             <AgentSetup.Provider value={settings.openAgents}>
               <Conversation
+                paletteOpen={!!palette}
+                setCompact={setCompact}
                 insert={insert}
                 stop={stop}
                 match={match}
@@ -438,6 +452,8 @@ function Screen() {
 }
 
 function Conversation({
+  paletteOpen,
+  setCompact,
   insert,
   stop,
   match,
@@ -451,6 +467,8 @@ function Conversation({
   agent,
   choose,
 }: {
+  paletteOpen: boolean;
+  setCompact: (action?: { id: string; run: () => void }) => void;
   insert: React.RefObject<((value: string) => boolean) | null>;
   stop: ReturnType<typeof useStop>;
   match?: Selection;
@@ -577,8 +595,20 @@ function Conversation({
     setText,
     editor,
     online && !queue.edit && !queue.pending && !send.isPending && !settled && !thread?.preparation,
-    !working && !attachments.ids.length && !refs.selected.length,
+    !working &&
+      !attachments.ids.length &&
+      !refs.selected.length &&
+      !queue.state?.held &&
+      !events.isError &&
+      hasHistory,
+    paletteOpen,
   );
+  const manual = send.mutate;
+  const showCompact = paletteOpen && commands.compact;
+  useEffect(() => {
+    if (id && showCompact) setCompact({ id, run: () => manual("compact") });
+    return () => setCompact(undefined);
+  }, [id, showCompact, setCompact, manual]);
   useImperativeHandle(insert, () => (value) => {
     if (
       text ||

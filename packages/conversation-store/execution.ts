@@ -130,6 +130,7 @@ export function executionStore(db: DatabaseSync) {
       throw Error("Review changed");
   }
   return {
+    capacity,
     reserveReview,
     limits,
     update,

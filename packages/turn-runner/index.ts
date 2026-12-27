@@ -86,6 +86,7 @@ export function runner(
     let needsReview = false;
     let failure = "Could not load the saved conversation.";
     let partial = false;
+    let idle = false;
     let compact = false;
     function emit(event: Activity) {
       if (event.kind === "delta") partial = true;
@@ -93,7 +94,10 @@ export function runner(
         needsReview = true;
       if (stopped || cancelling.has(id)) return;
       if (event.kind === "turnReady" && updates.length) store.documents.delivered(id, updates);
-      promoted = store.append(id, event);
+      promoted = store.append(
+        id,
+        idle && event.kind === "compacted" ? { ...event, manual: false } : event,
+      );
       notify();
     }
     try {
@@ -105,6 +109,7 @@ export function runner(
       compact = Boolean(input.compact);
       const prompt = history.findLast((e) => e.activity.kind === "user");
       const user = prompt?.activity;
+      idle = user?.kind === "user" && !!user.idle;
       if (!session.dispatched && user?.kind === "user" && user.attachments?.length) {
         failure = "Could not prepare attachments. Check the workspace and resend the files.";
         const suffix = deliver(
@@ -210,7 +215,35 @@ export function runner(
       drain();
     }
   }
+  let checking = false;
   return {
+    async compactIdle(assertIdle: (id: string) => void) {
+      if (stopped || checking) return;
+      checking = true;
+      try {
+        for (const candidate of store.idle.candidates()) {
+          const { id } = candidate;
+          if (stopped) return;
+          try {
+            assertIdle(id);
+            if (changing.has(id) || cancelling.has(id)) continue;
+            const commands = await this.commands(id);
+            if (stopped) return;
+            if (commands.failed || commands.loading || !commands.names.includes("compact"))
+              continue;
+            assertIdle(id);
+            if (changing.has(id) || cancelling.has(id) || !store.idle.claim(candidate)) continue;
+            void run(id).catch(() => console.error("Failed to record idle compaction", id));
+            notify();
+            return;
+          } catch {
+            // A workspace may settle or disappear during command discovery.
+          }
+        }
+      } finally {
+        checking = false;
+      }
+    },
     async changeMode(id: string, mode: ClaudeMode, previous: ClaudeMode) {
       const thread = store.thread(id);
       if (

@@ -31,6 +31,7 @@ type Header = {
   failed: boolean;
 };
 type TextRow = {
+  idle?: boolean;
   compact?: boolean;
   references?: string[];
   questionTurn?: boolean;
@@ -111,6 +112,7 @@ export function project(entries: Entry[]) {
         rows.push({
           role: "user",
           ...(a.questionTurn ? { questionTurn: true } : {}),
+          ...(a.idle ? { idle: true } : {}),
           ...(a.compact ? { compact: true } : {}),
           id: position,
           text: a.assignment ?? a.text,

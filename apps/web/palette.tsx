@@ -74,6 +74,8 @@ type PaletteProps = {
   visit: (id: string, hit?: Selection, restore?: PaletteState) => void;
   history: () => void;
   notifications: () => void;
+  idle: () => void;
+  compact?: () => void;
   environment: () => void;
   settings: () => void;
   pulls?: () => void;
@@ -88,6 +90,8 @@ function useResults(
     add,
     history,
     notifications,
+    idle,
+    compact,
     environment,
     settings,
     pulls,
@@ -177,6 +181,22 @@ function useResults(
         icon: <SlidersHorizontal />,
         run: environment,
       },
+      {
+        label: "Idle context compaction",
+        detail: "Settings · Agents",
+        icon: <SlidersHorizontal />,
+        run: idle,
+      },
+      ...(compact
+        ? [
+            {
+              label: "Compact now",
+              detail: "Current thread",
+              icon: <MessagesSquare />,
+              run: compact,
+            },
+          ]
+        : []),
       ...merges.map((a) => ({ ...a, icon: <GitPullRequest /> })),
       ...(stop
         ? [

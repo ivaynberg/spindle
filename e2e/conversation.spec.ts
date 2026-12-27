@@ -1743,6 +1743,39 @@ for (const race of ["early", "late", "retry"])
     }
   });
 
+test("idle compaction policy is opt-in and reachable by keyboard", async ({ page }) => {
+  const home = mkdtempSync(join(tmpdir(), "spindle-policy-"));
+  const server = await launch(home);
+  try {
+    await page.goto(server.url);
+    const open = async () => {
+      await page
+        .getByRole("button", { name: /Commands/ })
+        .first()
+        .click();
+      await page.getByRole("combobox", { name: "Search commands" }).fill("Idle context");
+      await page.keyboard.press("Enter");
+      await expect(page.getByLabel("Idle context compaction")).toBeFocused();
+    };
+    const field = page.getByLabel("Idle context compaction");
+    await open();
+    await expect(field).toHaveValue("off");
+    await field.selectOption("on");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(field).toHaveCount(0);
+    await page.reload();
+    await open();
+    await expect(field).toHaveValue("on");
+    await page.getByRole("button", { name: "Reset section" }).click();
+    await expect(field).toHaveValue("off");
+    await page.keyboard.press("Escape");
+    await open();
+    await expect(field).toHaveValue("on");
+  } finally {
+    await server.stop();
+    rmSync(home, { recursive: true, force: true });
+  }
+});
 test("context usage, automatic compaction, manual failure and continued conversation", async ({
   page,
 }) => {
@@ -1792,7 +1825,17 @@ test("context usage, automatic compaction, manual failure and continued conversa
     await expect(page.locator(".assistant")).toHaveCount(4);
     await expect(usage).toContainText("Usage unavailable");
     mode("compact-no-usage");
-    await submit("/compact ");
+    const palette = async (text: string) => {
+      await page
+        .getByRole("button", { name: /Commands/ })
+        .first()
+        .click();
+      await page.getByRole("combobox", { name: "Search commands" }).fill(text);
+      await page.getByRole("option", { name: new RegExp(text) }).click();
+    };
+    await editor.fill("Keep my draft");
+    await palette("Compact now");
+    await expect(editor).toHaveValue("Keep my draft");
     await expect(page.getByText("Context compacted", { exact: true })).toHaveCount(2);
     await expect(usage).toContainText("Usage unavailable");
     expect(readFileSync(join(home, "prompts"), "utf8")).not.toContain("/compact");

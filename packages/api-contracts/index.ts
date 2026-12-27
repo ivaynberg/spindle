@@ -271,7 +271,9 @@ export function router(service: {
     patterns: string[];
     revision: number;
   };
+  updateIdle(input: { enabled: boolean; revision: number }): { enabled: boolean; revision: number };
   settings(): {
+    idle: { enabled: boolean; revision: number };
     environment: { patterns: string[]; revision: number };
     polling: Polling;
     archive: ArchivePolicy;
@@ -382,6 +384,9 @@ export function router(service: {
         }),
       )
       .mutation(({ input }) => service.updateEnvironment(input)),
+    updateIdle: t.procedure
+      .input(z.object({ enabled: z.boolean(), revision: z.int().nonnegative() }))
+      .mutation(({ input }) => service.updateIdle(input)),
     settings: t.procedure.query(() => service.settings()),
     updateTrust: t.procedure
       .input(z.object({ revision: id, orgs: z.array(z.string().max(100)) }))

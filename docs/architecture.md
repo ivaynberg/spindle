@@ -364,7 +364,11 @@ The composer offers a unified `/` autocomplete menu for the active agent. Each a
 
 Show token usage and context window utilization when reported by the agent. Omit cost estimates.
 
-Use native automatic context compaction and offer manual compaction when supported. Users can search conversation text across all tasks. This does not grant agents cross-task access.
+Use native automatic context compaction and offer manual compaction when supported. The [server-wide idle policy](settings.md#idle-context-compaction) also permits one low-priority native request per minute across the server. The runner checks the command catalog and atomically rechecks the same transcript position, policy, spare provider capacity and absence of competing work. A completed ordinary turn needs a current usage reading with a known limit. Skip queued input, approvals, stops, sibling waits and unavailable workspaces. An idle request uses the durable execution and transcript paths, without recording a synthetic prompt in restored provider history. No automatic retries follow a failed or interrupted request.
+
+Codex acknowledgement alone leaves the execution running. Require the matching compaction boundary and successful terminal turn. On restart, reconcile the saved provider and turn IDs or pause for review. Claude requires advertised support, the same session, a compact boundary and successful result. Mark idle completion as automatic, keep earlier messages, and promote queued text only after success.
+
+Users can search conversation text across all tasks. This does not grant agents cross-task access.
 
 Support image and file attachments, `@` repository file references, shared documents, PRs, and same-task thread references. Explicitly referencing a sibling supplies a generated summary and scoped CLI access to further details.
 

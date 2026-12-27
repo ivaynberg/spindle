@@ -11,14 +11,16 @@ export function useCommands(
   editor: RefObject<HTMLTextAreaElement | null>,
   enabled: boolean,
   allowCompact: boolean,
+  paletteOpen: boolean,
 ) {
   const [closed, dismiss] = useState(false);
   const [selected, select] = useState("");
   const supported = Boolean(id) && agent !== "fixture";
   const open = enabled && supported && !closed && /^\/\S*$/.test(text);
+  const discover = open || (paletteOpen && enabled && supported && allowCompact);
   const query = useQuery({
-    queryKey: ["commands", open ? id : null, agent],
-    enabled: open,
+    queryKey: ["commands", discover ? id : null, agent],
+    enabled: discover,
     queryFn: () => api.commands.query(id ?? ""),
     refetchInterval: (q) =>
       q.state.data?.loading
@@ -80,6 +82,8 @@ export function useCommands(
         : "No matches · Esc to dismiss";
   return {
     supported,
+    compact:
+      discover && allowCompact && !failed && !loading && query.data?.names.includes("compact"),
     open,
     change,
     keyDown,
