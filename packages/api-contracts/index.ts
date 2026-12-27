@@ -21,6 +21,13 @@ export type { ClaudeMode };
 
 const t = initTRPC.create();
 const id = z.uuid();
+const pinTarget = z.object({ kind: z.enum(["task", "thread"]), id });
+const pinEdit = z.union([
+  pinTarget.extend({ action: z.enum(["pin", "unpin"]) }),
+  pinTarget.extend({ action: z.enum(["up", "down"]), neighbor: pinTarget }),
+]);
+export type PinTarget = z.infer<typeof pinTarget>;
+export type PinEdit = z.infer<typeof pinEdit>;
 const polling = z.object({
   seconds: z.literal(pollSeconds),
   revision: z.int().nonnegative(),
@@ -307,6 +314,8 @@ export function router(service: {
   localRepositories(): string[];
   recover(id: string, repo: string, action: "retry" | "remove"): void;
   furnish(id: string, repo: string, branch?: string): Promise<void>;
+  listPins(): PinTarget[];
+  editPin(input: PinEdit): PinTarget[];
   list(): Thread[];
   queue(id: string): QueueState;
   steer(id: string, owner: number, revision: number, item: string): Promise<boolean>;
@@ -460,6 +469,8 @@ export function router(service: {
         z.object({ id, repo: z.string().trim().min(1).max(201), branch: z.string().optional() }),
       )
       .mutation(({ input }) => service.furnish(input.id, input.repo, input.branch)),
+    listPins: t.procedure.query(() => service.listPins()),
+    editPin: t.procedure.input(pinEdit).mutation(({ input }) => service.editPin(input)),
     list: t.procedure.query(() => service.list()),
     queue: t.procedure.input(id).query(({ input }) => service.queue(input)),
     steer: t.procedure

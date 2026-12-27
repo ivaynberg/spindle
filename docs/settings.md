@@ -16,6 +16,10 @@ Search ⌘K for **Idle context compaction** to focus the setting. **Compact now*
 
 A prompt sent before dispatch takes priority. During compaction, plain text can queue for the next turn. Original messages remain readable. If compaction fails, check the queue before retrying. A server restart may require verifying the interrupted operation before continuing.
 
+## Sidebar pins
+
+The grouping preference applies to the attention groups. Both views share one pin order saved directly for the Spindle user. Resetting browser preferences leaves pins intact. Use the configured palette shortcut or Commands to pin or unpin the selected task overview or thread.
+
 ## Preferences for this build
 
 Bold values are factory defaults. Existing rows identify settings inherited from earlier builds. All rows in the following table apply to this browser profile and origin. Keep the quick controls available in their existing locations.

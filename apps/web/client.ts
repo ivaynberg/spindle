@@ -55,7 +55,8 @@ export function connect(change: (state: Connection) => void) {
         void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "history" });
       };
       socket.onmessage = (event) => {
-        if (event.data === "pulls") {
+        if (event.data === "pins") void queryClient.invalidateQueries({ queryKey: ["pins"] });
+        else if (event.data === "pulls") {
           for (const key of ["pulls", "threads", "delivery", "historySearch"])
             void queryClient.invalidateQueries({ queryKey: [key] });
           window.dispatchEvent(new Event("spindle-pulls"));

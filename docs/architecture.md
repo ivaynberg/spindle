@@ -346,7 +346,16 @@ When the API agent resumes work, its row moves to Working in **By thread**. In *
 
 The default is **By thread**, with the toggle in the sidebar’s view options. The views look identical while every task has a single thread.
 
+### Pinned tasks and threads
+
+Use the pin beside a task heading or thread in either grouping. Pinned appears above the attention groups. A shortcut opens the task overview or thread. Use the arrow buttons to move a shortcut one place. The original rows, attention counts and next-waiting traversal remain independent. Snoozing changes status without removing the shortcut. Archiving hides the task and its threads, reopening restores their positions, and permanent deletion cascades to the pins.
+
+The SQLite database belongs to one trusted user. A pin references exactly one task or thread. Unique foreign keys prevent duplicates and the integer primary key sets the order. Authenticated edits swap adjacent visible positions in a transaction after checking the expected neighbor. A stale move refreshes the list and asks for a new move. Other failed writes offer Retry. Pin edits invalidate only the pin list across connected clients and never call the turn runner.
+
 ### Command palette
+
+Use **Pin task** or **Unpin task** in a task overview and **Pin thread** or **Unpin thread** in a conversation. These use the same actions as the sidebar. Commands are unavailable for archived targets or while offline or saving.
+
 
 The send key and next waiting thread shortcut are configurable. By default, ⌘K (Ctrl+K elsewhere) opens a command palette for navigating between tasks and threads and running actions. Use Tab to cycle through filters, arrow keys to select a result, Enter to open it, and Escape to return to the current workspace. Message results open the matching thread and highlight the text.
 
