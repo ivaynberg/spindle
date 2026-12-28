@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { defaults, organization, readPreferences } from "./index";
+import { availableModes, defaults, modeOrder, organization, readPreferences } from "./index";
 
 test("validate login and ignore unsupported stored values independently", () => {
   expect(organization(" Foo-123 ")).toBe("foo-123");
@@ -33,4 +33,14 @@ test("recap delay accepts only whole minutes in range", () => {
       ["1", "1440"].includes(value) ? value : "10",
     );
   }
+});
+
+test("ignored Claude modes preserve picker order and the active mode", () => {
+  const read = (value: string) =>
+    readPreferences((k) => (k === "ignoredClaudeModes" ? value : null)).ignoredClaudeModes;
+  for (const invalid of ["unknown", "auto,auto", "auto,", "plan,auto", modeOrder.join(",")])
+    expect(read(invalid)).toBe("");
+  const ignored = read("auto,acceptEdits,plan");
+  expect(availableModes(ignored)).toEqual(["manual", "dontAsk"]);
+  expect(availableModes(ignored, "plan")).toEqual(["manual", "plan", "dontAsk"]);
 });

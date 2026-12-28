@@ -8,6 +8,12 @@ Open Settings from the sidebar footer or ⌘, (Ctrl+, elsewhere). Start on Gener
 
 Edits form one draft across sections. Preview theme immediately. **Reset section** stages only that section’s factory values. **Save changes** commits all changed fields and closes. Disable it when unchanged. Cancel, Escape and close discard the draft and reverse the preview. A failed save keeps the draft open with an inline explanation and retry. Opening or dismissing must preserve composer text, review drafts, scroll, thread selection and running work.
 
+## Claude modes to ignore
+
+In **Settings → Agents**, check the modes to hide from the Claude Code picker and Shift+Tab, then save. Search ⌘K for **Claude modes to ignore** to focus the first checkbox. **Change Claude mode** focuses the filtered picker. The preview lists the modes you can switch to. Leave at least one unchecked. Clear a checkbox and save to restore that mode.
+
+The browser preference `ignoredClaudeModes` defaults to an empty list. It stores identifiers in schema order, separated by commas. New modes appear by default. Other tabs on this origin pick up saved changes. Saving never changes a thread’s permissions. The current mode stays visible until you switch away, including Auto on a fresh draft and an inherited mode on a fork. With only one choice in the picker, Shift+Tab moves focus backward.
+
 ## Idle context compaction
 
 **Settings → Agents → Idle context compaction** applies to every thread on this server. It defaults to **Off** because native compaction can consume provider quota. Choose **On** and save to let Spindle compact supported sessions after 15 idle minutes when reported context usage reaches 80%. Turn it off to prevent new idle requests. An operation already running can finish.

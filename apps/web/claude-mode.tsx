@@ -1,11 +1,13 @@
 import type { ClaudeMode, Thread } from "@spindle/api-contracts";
+import { availableModes } from "@spindle/settings";
 import { useMutation } from "@tanstack/react-query";
 import { Info } from "lucide-react";
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
 import { api, queryClient } from "./client";
+import { usePrefs } from "./preferences";
 import "./claude-mode.css";
 
-const modes: Record<ClaudeMode, [string, string]> = {
+export const modes: Record<ClaudeMode, [string, string]> = {
   auto: ["Auto", "Claude reviews tool calls automatically."],
   manual: [
     "Manual",
@@ -19,8 +21,6 @@ const modes: Record<ClaudeMode, [string, string]> = {
   dontAsk: ["Don’t ask", "Claude denies tool requests that would require permission."],
 };
 
-const modeOrder = Object.keys(modes) as ClaudeMode[];
-
 export function cycleMode(
   event: ReactKeyboardEvent<HTMLTextAreaElement>,
   current: ClaudeMode | undefined,
@@ -28,7 +28,6 @@ export function cycleMode(
 ) {
   if (
     !current ||
-    modeOrder.length < 2 ||
     event.key !== "Tab" ||
     !event.shiftKey ||
     event.metaKey ||
@@ -38,6 +37,8 @@ export function cycleMode(
     event.currentTarget.readOnly
   )
     return;
+  const modeOrder = availableModes(usePrefs.getState().values.ignoredClaudeModes, current);
+  if (modeOrder.length < 2) return;
   event.preventDefault();
   if (!event.repeat) change(modeOrder[(modeOrder.indexOf(current) + 1) % modeOrder.length]);
 }
@@ -129,6 +130,8 @@ export function ModePicker({
   disabled: boolean;
   pending?: boolean;
 }) {
+  const ignored = usePrefs((state) => state.values.ignoredClaudeModes);
+  const modeOrder = availableModes(ignored, value);
   return (
     <div className="claude-mode" data-live={live}>
       <div>

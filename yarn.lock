@@ -724,6 +724,8 @@ __metadata:
 "@spindle/settings@workspace:*, @spindle/settings@workspace:packages/settings":
   version: 0.0.0-use.local
   resolution: "@spindle/settings@workspace:packages/settings"
+  dependencies:
+    "@spindle/session-events": "workspace:*"
   languageName: unknown
   linkType: soft
 

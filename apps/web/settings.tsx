@@ -2,8 +2,10 @@ import type { Limits, Polling } from "@spindle/api-contracts";
 import { policies } from "@spindle/assignments";
 import { pollSeconds } from "@spindle/conversation";
 import {
+  availableModes,
   defaults,
   keys,
+  modeOrder,
   options,
   type Preferences,
   shortcutConflict,
@@ -25,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { modes } from "./claude-mode";
 import { api, queryClient } from "./client";
 import { useEnvironment } from "./environment";
 import { AgentAvailability } from "./first-run";
@@ -49,7 +52,7 @@ type Tab = keyof typeof tabs;
 type Key = keyof Preferences;
 const groups: Record<Tab, Key[]> = {
   General: ["theme", "grouping", "sendKey", "recap", "recapMinutes"],
-  Agents: ["agent"],
+  Agents: ["agent", "ignoredClaudeModes"],
   "Parallel work": [],
   Review: ["layout", "comparison"],
   Notifications: ["inputApp", "inputMac", "ciApp", "ciMac", "commentApp", "commentMac"],
@@ -73,6 +76,10 @@ const labels: Record<Key, [string, string]> = {
   theme: ["Theme", ""],
   grouping: ["Group sidebar by", "Choose how related conversations appear."],
   sendKey: ["Send message with", "Shift + Enter always adds a new line."],
+  ignoredClaudeModes: [
+    "Claude modes to ignore",
+    "Hide checked modes in this browser. The current mode stays visible until you switch. New threads still start in Auto.",
+  ],
   agent: ["Default agent", "Applies to new tasks. Existing threads keep their agent and model."],
   layout: ["Diff layout", "Choose how to display removed and added lines."],
   comparison: ["Compare changes", "Choose which changes to show when a review opens."],
@@ -91,7 +98,7 @@ const choices = {
 };
 
 export function useSettings(online: boolean) {
-  const [open, setOpen] = useState<Tab | "Environment" | "Idle" | "Recap">();
+  const [open, setOpen] = useState<Tab | "Modes" | "Environment" | "Idle" | "Recap">();
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
@@ -111,6 +118,7 @@ export function useSettings(online: boolean) {
     openNotifications: () => setOpen("Notifications"),
     openShortcuts: () => setOpen("Shortcuts"),
     openRecap: () => setOpen("Recap"),
+    openIgnoredModes: () => setOpen("Modes"),
     openIdle: () => setOpen("Idle"),
     openEnvironment: () => setOpen("Environment"),
     openAgents: () => setOpen("Agents"),
@@ -129,11 +137,12 @@ export function useSettings(online: boolean) {
         {open && (
           <SettingsDialog
             focusRecap={open === "Recap"}
+            focusModes={open === "Modes"}
             focusIdle={open === "Idle"}
             initialTab={
               open === "Recap"
                 ? "General"
-                : open === "Idle" || open === "Environment"
+                : open === "Modes" || open === "Idle" || open === "Environment"
                   ? "Agents"
                   : open
             }
@@ -151,10 +160,12 @@ function SettingsDialog({
   online,
   initialTab,
   focusRecap,
+  focusModes,
   focusIdle,
   focusEnvironment,
 }: {
   focusRecap: boolean;
+  focusModes: boolean;
   focusIdle: boolean;
   focusEnvironment: boolean;
   initialTab: Tab;
@@ -248,17 +259,23 @@ function SettingsDialog({
       usePrefs.setState({ preview: undefined });
     };
   }, []);
-  const focusPending = useRef(focusEnvironment || focusIdle || focusRecap);
+  const focusPending = useRef(focusModes || focusEnvironment || focusIdle || focusRecap);
   useLayoutEffect(() => {
-    if (focusPending.current && (remote || focusRecap)) {
+    if (focusPending.current && (remote || focusModes || focusRecap)) {
       focusPending.current = false;
       const target = ref.current?.querySelector<HTMLElement>(
-        focusRecap ? "#recap" : focusIdle ? "#idle-policy" : "#environment-patterns",
+        focusModes
+          ? ".ignored-modes input"
+          : focusRecap
+            ? "#recap"
+            : focusIdle
+              ? "#idle-policy"
+              : "#environment-patterns",
       );
       target?.focus();
       if (focusRecap) target?.scrollIntoView({ block: "center" });
     }
-  }, [remote, focusIdle, focusRecap]);
+  }, [remote, focusModes, focusIdle, focusRecap]);
   function edit(values: Partial<Preferences>) {
     if (values.palette || values.stopTurn) setShortcutError("");
     setDraft({ ...draft, ...values });
@@ -386,7 +403,9 @@ function SettingsDialog({
     changed ||
     trustChanged ||
     Object.keys(changes).length > 0;
+  const modesValid = validPreference("ignoredClaudeModes", draft.ignoredClaudeModes);
   const canSave =
+    modesValid &&
     validPreference("recapMinutes", draft.recapMinutes) &&
     dirty &&
     !idleStale &&
@@ -470,6 +489,12 @@ function SettingsDialog({
                     label={key === "palette" ? "Command palette" : "Stop active turn"}
                     value={draft[key]}
                     change={(value) => edit({ [key]: value })}
+                  />
+                ) : key === "ignoredClaudeModes" ? (
+                  <IgnoredModes
+                    key={key}
+                    value={draft[key]}
+                    change={(ignoredClaudeModes) => edit({ ignoredClaudeModes })}
                   />
                 ) : key === "recapMinutes" ? (
                   <div className="setting-row" key={key}>
@@ -807,6 +832,9 @@ function SettingsDialog({
       {environment.blocked && !environment.stale && tab !== "Agents" && (
         <div role="alert">Review environment rules in Agents before saving.</div>
       )}
+      {!modesValid && tab !== "Agents" && (
+        <div role="alert">Leave at least one Claude mode available in Agents.</div>
+      )}
       {stalePoll && (
         <div role="alert">
           Polling changed elsewhere.{" "}
@@ -910,6 +938,42 @@ function SettingsDialog({
         </Button>
       </div>
     </dialog>
+  );
+}
+
+function IgnoredModes({ value, change }: { value: string; change: (value: string) => void }) {
+  const available = availableModes(value);
+  const [title, help] = labels.ignoredClaudeModes;
+  return (
+    <fieldset className="ignored-modes" aria-describedby="modes-help">
+      <legend>{title}</legend>
+      <p id="modes-help">{help}</p>
+      <div>
+        {modeOrder.map((mode) => (
+          <label key={mode}>
+            <input
+              type="checkbox"
+              checked={!available.includes(mode)}
+              onChange={(e) =>
+                change(
+                  modeOrder
+                    .filter((item) =>
+                      item === mode ? e.target.checked : !available.includes(item),
+                    )
+                    .join(","),
+                )
+              }
+            />
+            {modes[mode][0]}
+          </label>
+        ))}
+      </div>
+      {available.length ? (
+        <p role="status">Available · {available.map((mode) => modes[mode][0]).join(" · ")}</p>
+      ) : (
+        <p role="alert">Leave at least one mode available. Uncheck a mode to continue.</p>
+      )}
+    </fieldset>
   );
 }
 

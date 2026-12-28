@@ -20,7 +20,7 @@ Claude Code handles authentication on the server. New Claude threads start with 
 
 Use the composer or **⌘K → Change Claude mode** to switch during a reply or between turns. A confirmed switch applies to subsequent tool decisions. It cannot undo work already started. On rejection the saved mode stays selected and you can retry. If the CLI stops acknowledging the change, Spindle closes that process to prevent work under an unknown mode. Inspect any partial work before resending.
 
-The mode belongs to the thread and survives restart. Forks inherit it. Existing Claude threads from before this feature start on Manual to avoid expanding permissions. Settings → Agents still chooses the default client only. Spindle does not answer interactive CLI permission prompts or offer Bypass permissions.
+The mode belongs to the thread and survives restart. Forks inherit it. Existing Claude threads from before this feature start on Manual to avoid expanding permissions. Use [Claude modes to ignore](settings.md#claude-modes-to-ignore) to filter the picker and Shift+Tab in this browser. This preference does not restrict which modes Claude can run. Spindle does not answer interactive CLI permission prompts or offer Bypass permissions.
 
 ## Automatic titles
 

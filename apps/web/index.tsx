@@ -298,6 +298,7 @@ function Screen() {
           }}
           notifications={settings.openNotifications}
           recapSettings={settings.openRecap}
+          ignoredModes={settings.openIgnoredModes}
           idle={settings.openIdle}
           compact={
             compact &&
