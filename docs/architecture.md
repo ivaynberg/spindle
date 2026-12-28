@@ -136,6 +136,10 @@ New thread searches the managed store and trusted GitHub owners independently. L
 
 Agents may furnish any registered repository without user approval, even when it is new to the task.
 
+When Codex or Claude starts or resumes, Spindle tells it to reuse the current thread’s checkout, search when the owner is unclear, and use `spindle repo furnish OWNER/REPO` for missing checkouts. Agents should ask about ambiguous names and report provisioning failures without cloning or adding worktrees themselves. Git operations inside furnished repositories remain available. If the socket is denied, reuse an existing checkout or ask the user to choose **Add repository** in the inspector.
+
+Both providers receive the full output of the bundled `spindle --help` alongside these instructions. The first request runs the trusted client with Node and caches the result for the server process. On failure or timeout the explicit instructions remain available until restart. This guides agent behavior without enforcing shell restrictions. Existing GitHub trusted owner settings still govern discovery. No new preference or command palette action is needed because agents receive the reference automatically.
+
 When resolving a repository, first search Spindle’s central bare repository store. Do not scan other local checkouts. If there is no match, search the configured GitHub personal accounts and organizations. Edit [trusted owners](settings.md#github--trusted-owners) under Settings → GitHub. SQLite owns the list after a one-time import from `SPINDLE_ORGS`. These owners are trusted for discovery and provisioning. Automatically register and clone a unique match without asking for approval. If the repository is ambiguous or missing, ask the user to identify it.
 
 1. The agent runs `spindle repo furnish acme/backend` from its workspace.

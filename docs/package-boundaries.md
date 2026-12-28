@@ -19,7 +19,7 @@ Run `yarn boundaries` for the dependency graph. The [applications](../apps) asse
 | API and UI | api-contracts, api-server, conversation-view, ui-primitives, diff-lines, settings |
 | Conversation and task state | conversation, conversation-store, thread-lifecycle, assignments, automatic-titles |
 | Provider execution | agent-process, agent-fixture, agent-codex, agent-claude, session-events, session-recovery, turn-runner |
-| Git and delivery | local-git, git-transport, repo-catalog, workspace-bridge, workspace-inspection, github-push, delivery |
+| Git and delivery | local-git, git-transport, repo-catalog, workspace-cli, workspace-bridge, workspace-inspection, github-push, delivery |
 
 ## Dependency rules
 
