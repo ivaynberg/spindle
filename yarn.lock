@@ -527,6 +527,7 @@ __metadata:
   dependencies:
     "@spindle/agent-process": "workspace:*"
     "@spindle/session-recovery": "workspace:*"
+    "@spindle/workspace-cli": "workspace:*"
   languageName: unknown
   linkType: soft
 
@@ -536,6 +537,7 @@ __metadata:
   dependencies:
     "@spindle/agent-process": "workspace:*"
     "@spindle/session-recovery": "workspace:*"
+    "@spindle/workspace-cli": "workspace:*"
   languageName: unknown
   linkType: soft
 
@@ -789,6 +791,13 @@ __metadata:
     "@spindle/git-transport": "workspace:*"
     "@spindle/local-git": "workspace:*"
     "@spindle/repo-catalog": "workspace:*"
+    "@spindle/workspace-cli": "workspace:*"
+  languageName: unknown
+  linkType: soft
+
+"@spindle/workspace-cli@workspace:*, @spindle/workspace-cli@workspace:packages/workspace-cli":
+  version: 0.0.0-use.local
+  resolution: "@spindle/workspace-cli@workspace:packages/workspace-cli"
   languageName: unknown
   linkType: soft
 
