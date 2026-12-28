@@ -77,6 +77,7 @@ type PaletteProps = {
   history: () => void;
   notifications: () => void;
   recapSettings: () => void;
+  ignoredModes: () => void;
   idle: () => void;
   compact?: () => void;
   environment: () => void;
@@ -96,6 +97,7 @@ function useResults(
     history,
     notifications,
     recapSettings,
+    ignoredModes,
     idle,
     compact,
     environment,
@@ -190,6 +192,12 @@ function useResults(
         run: environment,
       },
       {
+        label: "Claude modes to ignore",
+        detail: "Settings · Agents",
+        icon: <SlidersHorizontal />,
+        run: ignoredModes,
+      },
+      {
         label: "Idle context compaction",
         detail: "Settings · Agents",
         icon: <SlidersHorizontal />,
@@ -240,7 +248,10 @@ function useResults(
     if (mode instanceof HTMLSelectElement && !mode.disabled)
       actions.push({
         label: "Change Claude mode",
-        detail: "Permission mode",
+        detail:
+          mode.options.length > 1
+            ? "Shift+Tab cycles modes in the message field"
+            : "One mode available",
         icon: <SlidersHorizontal />,
         run: () => mode.focus(),
       });

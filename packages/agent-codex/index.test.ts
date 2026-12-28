@@ -12,6 +12,11 @@ test.each(["missing", "existing", "completed", "denied", "unconfirmed"])(
     writeFileSync(
       command,
       `#!/usr/bin/env node
+const verify = text => {
+ for (const phrase of ["spindle repo furnish OWNER/REPO", "git clone", "Spindle CLI reference", "spindle docs list", "git push spindle HEAD"]) {
+   if (!text?.includes(phrase)) throw Error("Missing instruction: "+phrase)
+ }
+}
 const write=x=>console.log(JSON.stringify(x))
 require("node:readline").createInterface({input:process.stdin}).on("line",line=>{
  const {id,method,params}=JSON.parse(line)
@@ -19,6 +24,7 @@ require("node:readline").createInterface({input:process.stdin}).on("line",line=>
  if(method==="skills/list")return write({id,result:{data:[{cwd:params.cwds[0],skills:[]}]}})
  if(method==="command/exec")return write({id,result:{exitCode:0}})
 if(method==="initialized")return
+ if(method==="thread/resume"||method==="thread/start")verify(params.developerInstructions)
  if(method==="thread/resume"&&["missing","denied"].includes(params.threadId))return write({id,error:{message:params.threadId==="missing"?"no rollout found":"denied"}})
  if(method.startsWith("thread/"))return write({id,result:{model:"fixed",thread:{id:params.threadId||"new",turns:[{id:"old",status:"completed",items:[{type:"agentMessage",text:"finished"}]}]}}})
  if(params.threadId==="existing")write({method:"item/agentMessage/delta",params:{turnId:"next",delta:"early"}})

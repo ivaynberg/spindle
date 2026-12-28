@@ -70,6 +70,7 @@ export function useModels(fallback: Client, enabled: boolean, remember = false) 
     model,
     list,
     mode: selection?.mode ?? "auto",
+    changeMode: (mode: ClaudeMode) => change({ agent, model, mode }),
     blocked,
     loading: query.isFetching,
     ready: enabled && !error && !query.isFetching && !!list.length,
@@ -153,11 +154,7 @@ export function Pickers({
         </select>
       </label>
       {agent === "claude" && (
-        <ModePicker
-          disabled={busy}
-          value={choice.mode}
-          change={(mode) => choice.change({ agent, model, mode })}
-        />
+        <ModePicker disabled={busy} value={choice.mode} change={choice.changeMode} />
       )}
       <small role="status">{!error && status}</small>
       {error && (

@@ -6,6 +6,7 @@
   "exports": "./index.ts",
   "dependencies": {
     "@spindle/agent-process": "workspace:*",
-    "@spindle/session-recovery": "workspace:*"
+    "@spindle/session-recovery": "workspace:*",
+    "@spindle/workspace-cli": "workspace:*"
   }
 }

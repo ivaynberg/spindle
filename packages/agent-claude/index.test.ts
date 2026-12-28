@@ -10,6 +10,12 @@ test.each(["existing", "missing"])("Claude session %s", async (providerId) => {
   writeFileSync(
     command,
     `#!/usr/bin/env node
+const verify = text => {
+ for (const phrase of ["spindle repo furnish OWNER/REPO", "git clone", "Spindle CLI reference", "spindle docs list", "git push spindle HEAD"]) {
+   if (!text?.includes(phrase)) throw Error("Missing instruction: "+phrase)
+ }
+}
+verify(process.argv[process.argv.indexOf("--append-system-prompt")+1])
 const write=x=>console.log(JSON.stringify(x))
 require("node:readline").createInterface({input:process.stdin}).on("line",line=>{
  if(process.argv.includes("missing"))return write({type:"result",is_error:true,result:"No conversation found"})

@@ -64,13 +64,17 @@ const message =
   args[0] === "thread" && ["message", "ask", "reply"].includes(args[1]) && args.length >= 4;
 if (git) helper();
 else if (!args.length || (!message && args.includes("--help")))
-  console.log(`spindle task show | thread list | repo list | repo search NAME
+  console.log(`spindle task show | thread list
+spindle repo status                     List this thread’s checkouts.
+spindle repo list | repo search NAME    Find a repository.
+spindle repo furnish OWNER/REPO [BRANCH]
+  Use the returned path. Repeating this preserves local edits.
+spindle task repos                      List this task’s repositories.
 spindle thread message THREAD_ID "TEXT" (same task, up to 1000 characters)
 spindle thread ask THREAD_ID "TEXT" (finish this turn immediately to release capacity)
 spindle thread reply QUESTION_ID "TEXT" (answer once and finish this turn)
 spindle thread read THREAD_ID (referenced sibling, current turn only)
 spindle thread inbox (saved messages for this thread, oldest first)
-spindle repo furnish OWNER/REPO [BRANCH] | repo status | task repos
 spindle assignment propose '{"key":"unique-request","plan":"Plan","version":1,"jobs":[{"title":"Test","brief":"Cover retries","newTask":"Quality"}],"suggestions":[{"name":"Spec","mode":"Read-only","reason":"API contract"}]}'
 Omit newTask for siblings or use suggestedTask for an existing task name. Keep the same key on replay.
 spindle assignment status | shared

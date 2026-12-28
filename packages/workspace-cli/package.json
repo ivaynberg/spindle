@@ -1,0 +1,7 @@
+{
+  "name": "@spindle/workspace-cli",
+  "private": true,
+  "type": "module",
+  "layer": "adapter",
+  "exports": "./index.ts"
+}

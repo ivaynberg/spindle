@@ -2089,9 +2089,23 @@ test("Claude modes preserve the draft, confirm live switches, retry and resume",
     const picker = page.getByRole("combobox", { name: "Mode", exact: true });
     const editor = page.getByLabel("Message", { exact: true });
     await expect(picker).toHaveCount(0);
+    await editor.press("Shift+Tab");
+    await expect(editor).not.toBeFocused();
     await page.getByRole("combobox", { name: "Client", exact: true }).selectOption("claude");
     await expect(picker).toHaveValue("auto");
     await editor.fill("Inspect notification retries");
+    await editor.selectText();
+    for (const extra of [{ repeat: true }, { isComposing: true }, { altKey: true }]) {
+      await editor.dispatchEvent("keydown", { key: "Tab", shiftKey: true, ...extra });
+      await expect(picker).toHaveValue("auto");
+    }
+    for (const next of ["manual", "acceptEdits", "plan", "dontAsk", "auto"]) {
+      await page.keyboard.press("Shift+Tab");
+      await expect(picker).toHaveValue(next);
+      await expect(editor).toBeFocused();
+      await expect(editor).toHaveJSProperty("selectionStart", 0);
+      await expect(editor).toHaveJSProperty("selectionEnd", "Inspect notification retries".length);
+    }
     simulate("no-auto");
     await page.getByRole("button", { name: "Send", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText("mode unavailable");
@@ -2102,19 +2116,32 @@ test("Claude modes preserve the draft, confirm live switches, retry and resume",
     await expect(page.getByText("Working in manual")).toBeVisible();
     await page.getByRole("button", { name: "Commands", exact: false }).first().click();
     await page.getByRole("combobox", { name: "Search commands" }).fill("Change Claude mode");
+    await expect(page.getByText("Shift+Tab cycles modes in the message field")).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(picker).toBeFocused();
-    await picker.selectOption("plan");
-    const retry = page.getByRole("button", { name: "Retry Plan" });
+    await editor.fill("Keep the existing draft");
+    await editor.press("Shift+Tab");
+    const retry = page.getByRole("button", { name: "Retry Accept edits" });
     await expect(retry).toBeVisible();
     await expect(picker).toHaveValue("manual");
-    await expect(picker).toBeFocused();
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveValue("Keep the existing draft");
     simulate("ok");
     await retry.click();
-    await expect(picker).toHaveValue("plan");
+    await expect(picker).toHaveValue("acceptEdits");
     await expect(picker).toBeFocused();
-    await expect(page.getByText(/Switched to plan/)).toBeVisible();
+    await expect(page.getByText(/Switched to acceptEdits/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Stop", exact: true })).toHaveCount(0);
+    await expect(picker).toBeEnabled();
+    await editor.press("Shift+Tab");
+    await expect(picker).toHaveValue("plan");
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveValue("Keep the existing draft");
+    await expect(picker).toBeEnabled();
+    await editor.fill("/rev");
+    await expect(page.locator("#commands")).toBeVisible();
+    await editor.press("Shift+Tab");
+    await expect(picker).toHaveValue("plan");
     await picker.selectOption("acceptEdits");
     await expect(picker).toHaveValue("acceptEdits");
     const thread = new URL(page.url()).pathname;
@@ -2245,6 +2272,85 @@ test("return recap respects the delay, draft, dismissal and manual commands", as
     await card.getByText("Retry").click();
     await expect(card).toBeFocused();
     await expect(card).toContainText("Keep this draft");
+  } finally {
+    await server.stop();
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("ignored Claude modes follow Settings, picker and Shift+Tab without changing permissions", async ({
+  page,
+}) => {
+  const home = mkdtempSync(join(tmpdir(), "spindle-ignore-"));
+  installProviders(home);
+  const server = await launch(home, `${home}:${process.env.PATH}`);
+  try {
+    await page.goto(server.url);
+    await page.getByRole("combobox", { name: "Client", exact: true }).selectOption("claude");
+    const picker = page.locator("#claude-mode");
+    const editor = page.getByLabel("Message", { exact: true });
+    await editor.fill("Keep this draft");
+    async function settings() {
+      await page
+        .getByRole("button", { name: /Commands/ })
+        .first()
+        .click();
+      await page.getByRole("combobox", { name: "Search commands" }).fill("Claude modes to ignore");
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("checkbox", { name: "Auto", exact: true })).toBeFocused();
+    }
+    await settings();
+    const boxes = page.getByRole("group", { name: "Claude modes to ignore" }).getByRole("checkbox");
+    const save = page.getByRole("button", { name: "Save changes" });
+    for (const box of await boxes.all()) await box.check();
+    await expect(save).toBeDisabled();
+    await expect(page.getByText(/Leave at least one mode/)).toBeVisible();
+    await boxes.nth(3).uncheck();
+    await page.evaluate(() => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "ignoredClaudeModes") {
+          Storage.prototype.setItem = write;
+          throw new Error("Storage full");
+        }
+        write.call(this, key, value);
+      };
+    });
+    await save.click();
+    await expect(page.getByText(/Could not save all preferences/)).toBeVisible();
+    await expect(boxes.nth(0)).toBeChecked();
+    await save.click();
+    await expect(picker).toHaveValue("auto");
+    await expect(picker.locator("option")).toHaveText(["Auto", "Plan"]);
+    await editor.press("Shift+Tab");
+    await expect(picker).toHaveValue("plan");
+    await expect(picker.locator("option")).toHaveCount(1);
+    await expect(editor).toHaveValue("Keep this draft");
+    await editor.press("Shift+Tab");
+    await expect(editor).not.toBeFocused();
+    await page.reload();
+    await expect(picker).toHaveValue("plan");
+    await expect(picker.locator("option")).toHaveCount(1);
+    await settings();
+    await page.getByRole("button", { name: "Reset section" }).click();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(picker.locator("option")).toHaveCount(1);
+    await settings();
+    await page.getByRole("button", { name: "Reset section" }).click();
+    await save.click();
+    await expect(picker.locator("option")).toHaveCount(5);
+    await editor.fill("Review the changes");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(page.locator(".claude-mode[data-live=true]")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Stop", exact: true })).toHaveCount(0);
+    await settings();
+    await boxes.nth(3).check();
+    await boxes.nth(4).check();
+    await save.click();
+    await expect(picker).toHaveValue("plan");
+    await editor.press("Shift+Tab");
+    await expect(picker).toHaveValue("auto");
+    await expect(picker.locator("option")).toHaveCount(3);
   } finally {
     await server.stop();
     rmSync(home, { recursive: true, force: true });

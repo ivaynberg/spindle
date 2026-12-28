@@ -20,6 +20,7 @@ import {
   serialize,
 } from "@spindle/local-git";
 import { catalog, name } from "@spindle/repo-catalog";
+import { clientPath } from "@spindle/workspace-cli";
 
 import { type Documents, documentCommand } from "./documents";
 import { readRequest } from "./framing";
@@ -52,7 +53,7 @@ function install(home: string, cwd: string, token: string) {
   try {
     for (const tool of ["spindle", "git-remote-spindle"]) {
       const dest = join(stage, tool);
-      copyFileSync(join(import.meta.dirname, "client.cjs"), dest);
+      copyFileSync(clientPath, dest);
       chmodSync(dest, 0o700);
     }
     writeFileSync(join(stage, "key"), token, { mode: 0o600 });
