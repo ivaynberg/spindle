@@ -172,6 +172,7 @@ Historical verdicts and revision IDs refer to the original development history. 
 
 | Feature | UX expert | Graphic designer | Software architect | Code complexity reviewer | Final revision |
 | --- | --- | --- | --- | --- | --- |
+| Composer Shift+Tab | [Passed after recheck](reviews/phase-mode-shortcut/ux.md) | [Passed](reviews/phase-mode-shortcut/graphic-design.md) | [Passed](reviews/phase-mode-shortcut/architecture.md) | [Passed](reviews/phase-mode-shortcut/complexity.md) | Diff `17138bab` on `df86c04` |
 | Shared automatic title | [Passed](reviews/phase-shared-title/ux.md) | [Passed](reviews/phase-shared-title/graphic-design.md) | [Passed](reviews/phase-shared-title/architecture.md) | [Passed](reviews/phase-shared-title/complexity.md) | Diff `d8b7b11f` on `71d7d85` |
 | Return-to-thread recap | [Passed](reviews/phase-recap/ux.md) | [Passed](reviews/phase-recap/graphic-design.md) | [Passed](reviews/phase-recap/architecture.md) | [Passed](reviews/phase-recap/complexity.md) | `0f1c0de` (tree `ef8c755f`), integrated in `a6cbc7f` |
 | Animated scroll to bottom | [Passed](reviews/phase-scroll-to-bottom/ux.md) | [Passed](reviews/phase-scroll-to-bottom/graphic-design.md) | [Passed](reviews/phase-scroll-to-bottom/architecture.md) | [Passed](reviews/phase-scroll-to-bottom/complexity.md) | Diff `cff8b61f` on `e8d634d` |

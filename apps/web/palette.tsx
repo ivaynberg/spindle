@@ -238,7 +238,7 @@ function useResults(
     if (mode instanceof HTMLSelectElement && !mode.disabled)
       actions.push({
         label: "Change Claude mode",
-        detail: "Permission mode",
+        detail: "Shift+Tab cycles modes in the message field",
         icon: <SlidersHorizontal />,
         run: () => mode.focus(),
       });

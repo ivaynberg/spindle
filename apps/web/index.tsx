@@ -21,7 +21,7 @@ import { AssignmentPolicy, Assignments } from "./assignments";
 import { SentAttachments, useAttachments } from "./attachments";
 import { Attention } from "./attention";
 import { Availability } from "./availability";
-import { ModePicker, useClaudeMode } from "./claude-mode";
+import { cycleMode, ModePicker, useClaudeMode } from "./claude-mode";
 import { api, type Connection, connect, login, queryClient } from "./client";
 import { useCommands } from "./commands";
 import { useDeletion } from "./deletion";
@@ -649,6 +649,7 @@ function Conversation({
       />
     );
   }
+  const liveModeDisabled = !online || !!stop.stopping;
   const waitingForFiles = working && (attachments.ids.length > 0 || refs.selected.length > 0);
   const allowSteer = working && !waitingForFiles && !attachments.blocked && !events.isError;
   const steerHint =
@@ -827,6 +828,11 @@ function Conversation({
             onClick={() => refs.change(null)}
             onKeyDown={(e) => {
               if (refs.keyDown(e) || commands.keyDown(e)) return;
+              if (e.key === "Tab" && !refs.open && !commands.open) {
+                if (id && !liveModeDisabled) cycleMode(e, thread?.mode, mode.change);
+                if (!id && choice.agent === "claude") cycleMode(e, choice.mode, choice.changeMode);
+                return;
+              }
               if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
               if (e.repeat) {
                 e.preventDefault();
@@ -866,7 +872,7 @@ function Conversation({
                     live
                     value={thread.mode}
                     change={mode.change}
-                    disabled={!online || !!stop.stopping}
+                    disabled={liveModeDisabled}
                     pending={mode.pending}
                   />
                 )}

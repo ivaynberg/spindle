@@ -1,7 +1,7 @@
 import type { ClaudeMode, Thread } from "@spindle/api-contracts";
 import { useMutation } from "@tanstack/react-query";
 import { Info } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
 import { api, queryClient } from "./client";
 import "./claude-mode.css";
 
@@ -18,6 +18,29 @@ const modes: Record<ClaudeMode, [string, string]> = {
   plan: ["Plan", "Claude explores and proposes a plan without editing project files."],
   dontAsk: ["Don’t ask", "Claude denies tool requests that would require permission."],
 };
+
+const modeOrder = Object.keys(modes) as ClaudeMode[];
+
+export function cycleMode(
+  event: ReactKeyboardEvent<HTMLTextAreaElement>,
+  current: ClaudeMode | undefined,
+  change: (next: ClaudeMode) => void,
+) {
+  if (
+    !current ||
+    modeOrder.length < 2 ||
+    event.key !== "Tab" ||
+    !event.shiftKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.nativeEvent.isComposing ||
+    event.currentTarget.readOnly
+  )
+    return;
+  event.preventDefault();
+  if (!event.repeat) change(modeOrder[(modeOrder.indexOf(current) + 1) % modeOrder.length]);
+}
 
 export function savedMode(value: string | undefined): ClaudeMode {
   return value && Object.hasOwn(modes, value) ? (value as ClaudeMode) : "auto";
@@ -129,13 +152,18 @@ export function ModePicker({
           if (!pending) change(e.target.value as ClaudeMode);
         }}
       >
-        {(Object.keys(modes) as ClaudeMode[]).map((key) => (
+        {modeOrder.map((key) => (
           <option key={key} value={key}>
             {live ? "Mode · " : ""}
             {modes[key][0]}
           </option>
         ))}
       </select>
+      {!live && (
+        <span role="status" className="sr-only">
+          {modes[value][0]} selected
+        </span>
+      )}
     </div>
   );
 }

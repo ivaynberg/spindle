@@ -369,6 +369,8 @@ The claim favors at-most-once delivery. Closing the tab between claiming and dis
 
 ### Conversation and composer
 
+In the message field, **Shift+Tab** cycles the available Claude modes in picker order, wrapping from Don’t ask to Auto. New drafts remember the choice with the client and model. Existing threads wait for confirmation and offer Retry on failure. The draft and selection stay in place. Holding the keys or pressing again during a switch does not queue changes. Without an enabled picker, or while editing is blocked, composing text with an IME or using autocomplete, normal keyboard handling applies. This local shortcut needs no Settings preference. **Change Claude mode** in ⌘K describes it and focuses the picker.
+
 Long threads scroll inside the conversation. The header and composer stay visible, and the sidebar and inspector scroll independently. This applies in every layout without a preference. Opening and closing Settings preserves the reading position. The existing **Jump to prompt** command (⌘K) moves the conversation without scrolling the page.
 
 When reading earlier messages, **Scroll to bottom** appears above the composer and in the command palette. Both actions return focus to the conversation and resume following replies, including after a history search. While reading, incoming replies preserve the current position. At the bottom the command disappears and the button becomes inactive immediately. The button rises 7 px over 190 ms and fades out over 150 ms on return. System reduced motion removes both transitions without a separate setting.
