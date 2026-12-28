@@ -78,7 +78,7 @@ yarn install --immutable
 yarn hooks:install
 ```
 
-Before each commit, lint-staged runs Biome on staged JavaScript, TypeScript, JSON, JSONC, CSS and HTML. It stages formatting fixes and blocks the commit on errors or warnings. Unstaged edits stay out of the commit. HTML walkthroughs under `docs/` are excluded.
+Before each commit, lint-staged runs Biome on staged JavaScript, TypeScript, JSON, JSONC, CSS and HTML. It stages formatting fixes and blocks the commit on errors or warnings. Unstaged edits stay out of the commit. Keep walkthroughs in `walkthroughs/` and detailed review evidence in `docs/reviews/`. Git ignores both directories and HTML files under `docs/`. Commit review outcomes in the [feature ledger](docs/reviews.md#feature-review-ledger).
 
 Run `yarn check` to check all covered files without editing them.
 

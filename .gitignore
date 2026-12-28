@@ -8,9 +8,8 @@ coverage/
 test-results/
 playwright-report/
 
-# Local metadata and review captures
+# Local metadata
 .DS_Store
-/docs/reviews/**/*.png
 
 # Local configuration and credentials
 .env
@@ -31,5 +30,7 @@ playwright-report/
 *.sqlite3-*
 *.db-*
 
-# Local feature walkthroughs
+# Local feature walkthroughs and review evidence
+/docs/**/*.html
+/docs/reviews/
 walkthroughs/

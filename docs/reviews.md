@@ -9,9 +9,9 @@ After the user confirms the [feature walkthrough](../AGENTS.md#feature-workflow)
 1. Identify the feature, base revision, candidate revision, and affected packages. For uncommitted work, record a reproducible diff or snapshot identifier. Include the feature exit checks, known limitations, and instructions for running the candidate with safe sample data.
 2. Each reviewer examines the implementation independently before comparing findings. For the two design reviews, provide a running desktop build with reproducible states. Both reviewers should interact with it. Capture the relevant screens in both themes. Distinguish simulated interactions from live integrations.
 3. Exercise the feature scenarios below and repeat at least one earlier core workflow to find regressions. When a change has no new screen, inspect its effect on existing interactions, CLI output, latency, errors, and recovery. Record evidence for any area that could not be exercised.
-4. Write one report per role under `docs/reviews/phase-N/` using the [report template](#report-template). Use `ux.md`, `graphic-design.md`, `architecture.md`, and `complexity.md`. Keep screenshots and reproduction notes free of credentials and private repository content. Review PNGs are archived separately and ignored by Git. Cite their relative filenames in backticks so published reports remain readable without the archive.
+4. Write one report per role under `docs/reviews/phase-N/` using the [report template](#report-template). Use `ux.md`, `graphic-design.md`, `architecture.md`, and `complexity.md`. Keep screenshots and reproduction notes free of credentials and private repository content. Keep reports and captures local in this Git-ignored directory. Save walkthroughs in `walkthroughs/`.
 5. Reconcile overlapping findings without losing disagreements. Assign severity, owner, disposition, and a verification step. Make fixes, add regression coverage, and have the relevant reviewers recheck the affected paths on the final candidate. Reopen any other review whose evidence a fix invalidated.
-6. Record completion in the [feature ledger](#feature-review-ledger) with links to reports and the final revision. A missing reviewer or untested critical workflow stays pending. A prototype walkthrough is useful evidence for design intent but cannot close an implementation review.
+6. Record completion in the [feature ledger](#feature-review-ledger) with each specialist’s verdict and the final reviewed revision. A missing reviewer or untested critical workflow stays pending. A prototype walkthrough is useful evidence for design intent but cannot close an implementation review.
 
 ## Settings and command palette
 
@@ -168,19 +168,19 @@ Record which findings were rechecked, any regressions, outstanding limitations, 
 
 ## Feature review ledger
 
-Historical verdicts and revision IDs refer to the original development history. The detailed reports, evidence and walkthroughs are archived separately. For new features, link each verdict to its report and record the reviewed revision. Keep outstanding assessments pending.
+Historical verdicts and revision IDs refer to the original development history. Keep the ledger readable in a clean checkout. Record verdicts and reviewed revisions without links to local reports or walkthroughs. Keep outstanding assessments pending.
 
 | Feature | UX expert | Graphic designer | Software architect | Code complexity reviewer | Final revision |
 | --- | --- | --- | --- | --- | --- |
-| Sibling threads permission in the inspector | [Passed](reviews/phase-sibling-policy/ux.md) | [Passed](reviews/phase-sibling-policy/graphic-design.md) | [Passed](reviews/phase-sibling-policy/architecture.md) | [Passed](reviews/phase-sibling-policy/complexity.md) | Diff `fa5692c1` on `df86c04` |
-| Composer Shift+Tab | [Passed after recheck](reviews/phase-mode-shortcut/ux.md) | [Passed](reviews/phase-mode-shortcut/graphic-design.md) | [Passed](reviews/phase-mode-shortcut/architecture.md) | [Passed](reviews/phase-mode-shortcut/complexity.md) | Diff `17138bab` on `df86c04` |
-| Claude modes to ignore | [Passed](reviews/phase-ignore-modes/ux.md) | [Passed](reviews/phase-ignore-modes/graphic-design.md) | [Passed](reviews/phase-ignore-modes/architecture.md) | [Passed](reviews/phase-ignore-modes/complexity.md) | `347af59` on `619f506` |
-| Agent repository furnishing and CLI help | [Passed](reviews/phase-furnish/ux.md) | [Passed](reviews/phase-furnish/graphic-design.md) | [Passed](reviews/phase-furnish/architecture.md) | [Passed](reviews/phase-furnish/complexity.md) | Diff `fb98780f` on `df86c04` |
-| Shared automatic title | [Passed](reviews/phase-shared-title/ux.md) | [Passed](reviews/phase-shared-title/graphic-design.md) | [Passed](reviews/phase-shared-title/architecture.md) | [Passed](reviews/phase-shared-title/complexity.md) | Diff `d8b7b11f` on `71d7d85` |
-| Return-to-thread recap | [Passed](reviews/phase-recap/ux.md) | [Passed](reviews/phase-recap/graphic-design.md) | [Passed](reviews/phase-recap/architecture.md) | [Passed](reviews/phase-recap/complexity.md) | `0f1c0de` (tree `ef8c755f`), integrated in `a6cbc7f` |
-| Animated scroll to bottom | [Passed](reviews/phase-scroll-to-bottom/ux.md) | [Passed](reviews/phase-scroll-to-bottom/graphic-design.md) | [Passed](reviews/phase-scroll-to-bottom/architecture.md) | [Passed](reviews/phase-scroll-to-bottom/complexity.md) | Diff `cff8b61f` on `e8d634d` |
-| Conversation scrolling | [Passed](reviews/phase-conversation-scroll/ux.md) | [Passed](reviews/phase-conversation-scroll/graphic-design.md) | [Passed](reviews/phase-conversation-scroll/architecture.md) | [Passed](reviews/phase-conversation-scroll/complexity.md) | Diff `28a36ca4` on `e8d634d` |
-| Agent environment variables | [Passed](reviews/phase-environment/ux.md) | [Passed](reviews/phase-environment/graphic-design.md) | [Passed](reviews/phase-environment/architecture.md) | [Passed](reviews/phase-environment/complexity.md) | Tree `d99adf5` |
+| Sibling threads permission in the inspector | Passed | Passed | Passed | Passed | Diff `fa5692c1` on `df86c04` |
+| Composer Shift+Tab | Passed after recheck | Passed | Passed | Passed | Diff `17138bab` on `df86c04` |
+| Claude modes to ignore | Passed | Passed | Passed | Passed | `347af59` on `619f506` |
+| Agent repository furnishing and CLI help | Passed | Passed | Passed | Passed | Diff `fb98780f` on `df86c04` |
+| Shared automatic title | Passed | Passed | Passed | Passed | Diff `d8b7b11f` on `71d7d85` |
+| Return-to-thread recap | Passed | Passed | Passed | Passed | `0f1c0de` (tree `ef8c755f`), integrated in `a6cbc7f` |
+| Animated scroll to bottom | Passed | Passed | Passed | Passed | Diff `cff8b61f` on `e8d634d` |
+| Conversation scrolling | Passed | Passed | Passed | Passed | Diff `28a36ca4` on `e8d634d` |
+| Agent environment variables | Passed | Passed | Passed | Passed | Tree `d99adf5` |
 | Task badges | Passed | Passed | Passed | Passed | `be82c70` |
 | Thread status | Passed after recheck | Passed after recheck | Passed | Passed | `3fd062b` · test measurement `3f24e45` |
 | Claude modes | Passed | Passed | Passed after recheck | Passed | `ea73ea6` · test locator `4982c2b` |
@@ -234,7 +234,7 @@ Historical verdicts and revision IDs refer to the original development history. 
 | Feature | UX expert | Graphic designer | Software architect | Code complexity reviewer | Final revision |
 | --- | --- | --- | --- | --- | --- |
 | 5f | Pending | Pending | Pending | Pending | — |
-| 8a | [Passed](reviews/phase-8a/ux.md) | [Passed](reviews/phase-8a/graphic-design.md) | [Passed](reviews/phase-8a/architecture.md) | [Passed](reviews/phase-8a/complexity.md) | Snapshot `43dd914c` on `87063fc` |
+| 8a | Passed | Passed | Passed | Passed | Snapshot `43dd914c` on `87063fc` |
 | 8b | Pending | Pending | Pending | Pending | — |
 | 8c | Pending | Pending | Pending | Pending | — |
 | 8d | Pending | Pending | Pending | Pending | — |
@@ -249,8 +249,8 @@ Historical verdicts and revision IDs refer to the original development history. 
 | 10a | Pending | Pending | Pending | Pending | — |
 | 10b | Pending | Pending | Pending | Pending | — |
 | 10c | Pending | Pending | Pending | Pending | — |
-| 10d | [Passed](reviews/phase-10d/ux.md) | [Passed](reviews/phase-10d/graphic-design.md) | [Passed](reviews/phase-10d/architecture.md) | [Passed](reviews/phase-10d/complexity.md) | `66c58a2` |
-| 10e | [Passed](reviews/phase-10e/ux.md) | [Passed](reviews/phase-10e/graphic-design.md) | [Passed](reviews/phase-10e/architecture.md) | [Passed](reviews/phase-10e/complexity.md) | `7e80cbd` · native checks pending |
+| 10d | Passed | Passed | Passed | Passed | `66c58a2` |
+| 10e | Passed | Passed | Passed | Passed | `7e80cbd` · native checks pending |
 
 **10e verification.** The four specialists rechecked the implementation on `7e80cbd`. The integrated build at `35be30e` includes the pins merge and test harness changes. Chrome reported no installability errors in a disposable profile. Launching the installed app in standalone mode, closing mid-turn and reopening restored one request and one reply. A launch with the server stopped showed recovery. Chrome and WebKit exercised restart, one-time sign-in, a missing stylesheet, an open Settings edit, blocked attachment reload, draft restoration and no replay. Browser installation stays outside Settings and ⌘K. Native Safari installation and launching from the physical Dock remain pending. Safari remote automation was disabled and left unchanged.
 
@@ -269,10 +269,6 @@ Reproduce the reviewed content identifier from a clean checkout of `a272012` usi
 
 ### Shared automatic title verification
 
-All four reviewers passed the [confirmed walkthrough](thread-delivery.html) and implementation. The implementation owner fixed UX-1 by enabling the simulated GitHub PR client for the single-thread demo. Chrome verified offline refresh, focus on Retry and recovery in both delivery scenarios. The palette still distinguishes the task overview and settled thread by their details. The repeated title in the thread detail remains a minor redundancy. No reviewer requested a change to the approved navigation or Settings behavior.
+All four reviewers passed the confirmed walkthrough and implementation. The implementation owner fixed UX-1 by enabling the simulated GitHub PR client for the single-thread demo. Chrome verified offline refresh, focus on Retry and recovery in both delivery scenarios. The palette still distinguishes the task overview and settled thread by their details. The repeated title in the thread detail remains a minor redundancy. No reviewer requested a change to the approved navigation or Settings behavior.
 
-Reproduce the reviewed snapshot including the walkthrough, excluding review records, from the working tree based on `71d7d85`.
-
-```sh
-(git diff --name-only 71d7d85; echo docs/thread-delivery.html) | grep -v '^docs/reviews' | LC_ALL=C sort -u | xargs shasum -a 256 | shasum -a 256
-```
+The reviewed snapshot included the local walkthrough and excluded review records.
