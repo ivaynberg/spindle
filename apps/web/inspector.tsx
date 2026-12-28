@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { FolderGit2, GitBranch, MessagesSquare, PanelRight, Plus } from "lucide-react";
 import { useState } from "react";
-import { AssignmentInspector } from "./assignments";
+import { AssignmentInspector, AssignmentPolicy } from "./assignments";
 import { api, queryClient } from "./client";
 import { ContextUsage } from "./context-usage";
 import { Lifecycle } from "./lifecycle";
@@ -159,6 +159,11 @@ export function Inspector({
         <>
           <h3>Task · {group.length} threads</h3>
           <p className="task-name">{active.taskTitle}</p>
+        </>
+      )}
+      {active && !active.settled && <AssignmentPolicy online={online} id={active.id} />}
+      {active && group.length > 1 && (
+        <>
           {group.map((t) => (
             <Link to={`/thread/${t.id}`} key={t.id} {...threadIdentity(t)}>
               <i className={state(t) === 1 ? "busy" : "waiting"} />

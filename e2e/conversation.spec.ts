@@ -2250,3 +2250,51 @@ test("return recap respects the delay, draft, dismissal and manual commands", as
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("sibling threads permission follows the task in the inspector", async ({ page }) => {
+  const home = mkdtempSync(join(tmpdir(), "spindle-policy-"));
+  const server = await launch(home);
+  try {
+    await openSession(page, server.url);
+    const inspector = page.locator("aside");
+    const policy = inspector.getByRole("combobox", { name: "Sibling threads", exact: true });
+    const message = page.getByLabel("Message", { exact: true });
+    const send = page.getByRole("button", { name: "Send", exact: true });
+    await expect(policy).toHaveCount(0);
+    await message.fill("Export receipts");
+    await send.click();
+    await expect(policy).toHaveValue("Ask me first");
+    await expect(page.locator("form").getByLabel("Sibling threads")).toHaveCount(0);
+    await page.route("**/api/decide*", (route) => route.abort(), { times: 1 });
+    await policy.selectOption("Never");
+    const alert = inspector.locator(".assignment-policy").getByRole("alert");
+    await expect(alert).toHaveText("Couldn’t save. Choose the option again.");
+    await expect(policy).toHaveValue("Ask me first");
+    await policy.selectOption("Never");
+    await expect(policy).toHaveValue("Never");
+    await expect(alert).toHaveCount(0);
+    await inspector.getByText("Add thread to this task").click();
+    await message.fill("Check print layout");
+    await send.click();
+    await expect(inspector.getByText("Task · 2 threads")).toBeVisible();
+    await expect(policy).toHaveValue("Never");
+    await page.setViewportSize({ width: 390, height: 800 });
+    await message.fill("Keep this draft");
+    await page.keyboard.press("ControlOrMeta+k");
+    await page
+      .getByRole("combobox", { name: "Search commands" })
+      .fill("Sibling threads permission");
+    await page.getByRole("option", { name: /Sibling threads permission/ }).press("Enter");
+    await expect(policy).toBeFocused();
+    await expect(policy).toBeInViewport();
+    await expect(policy).toHaveValue("Never");
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(message).toHaveValue("Keep this draft");
+    await page.getByRole("button", { name: "Inspector", exact: true }).click();
+    await server.stop();
+    await expect(policy).toBeDisabled();
+  } finally {
+    await server.stop();
+    rmSync(home, { recursive: true, force: true });
+  }
+});

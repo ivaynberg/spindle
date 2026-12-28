@@ -80,7 +80,7 @@ spindle assignment propose '{"key":"billing-1","plan":"plan.md","version":1,"job
 spindle assignment status
 ```
 
-Use **Sibling threads** in the composer to manage this task. Automatic approval only applies to same-task work. Review destinations, document grants and planner notifications before allowing a cross-task batch. Reuse a proposal key only for an exact retry. Choose a fresh key after a plan change.
+Use **Sibling threads** in the thread inspector to manage this task. Automatic approval only applies to same-task work. Review destinations, document grants and planner notifications before allowing a cross-task batch. Reuse a proposal key only for an exact retry. Choose a fresh key after a plan change.
 
 Workers can run `spindle assignment shared` and `spindle assignment read SOURCE_TASK NAME`. For a restricted reference use `spindle assignment request SOURCE_TASK NAME "Reason"` and finish the turn. Approve a copy or live task access in the requesting conversation. Inspect **Document access** in the owning task to manage visibility and grants.
 

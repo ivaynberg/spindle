@@ -557,8 +557,8 @@ function SettingsDialog({
                     <div>
                       <label htmlFor="sibling-default">Create sibling threads</label>
                       <p>
-                        Default for new tasks on this server. Change an existing task in the
-                        composer under Sibling threads.
+                        Default for new tasks on this server. Change an existing task in the thread
+                        inspector under Sibling threads.
                       </p>
                       {slots.policy === "Automatically" && (
                         <p>Agents may start siblings without asking and consume quota.</p>

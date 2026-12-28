@@ -81,6 +81,7 @@ type PaletteProps = {
   compact?: () => void;
   environment: () => void;
   settings: () => void;
+  siblingPolicy?: () => void;
   pulls?: () => void;
 };
 function useResults(
@@ -99,6 +100,7 @@ function useResults(
     compact,
     environment,
     settings,
+    siblingPolicy,
     pulls,
     deleteTask,
     archive,
@@ -296,6 +298,13 @@ function useResults(
           recovery.focus();
           recovery.click();
         },
+      });
+    if (siblingPolicy)
+      actions.push({
+        label: "Sibling threads permission",
+        detail: "Inspector",
+        icon: <MessagesSquare />,
+        run: siblingPolicy,
       });
     if (pulls)
       actions.push({

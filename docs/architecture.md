@@ -213,7 +213,7 @@ Feature 3 uses a temporary Git directory for inspection. The server reads clone 
 
 The user controls whether agents can create sibling threads per task. All threads in a task share the policy. Agents cannot change it.
 
-The composer permissions menu offers **Never**, **Ask me first** (global default), and **Automatically**, subject to the provider concurrency limits. A single approval request can list several proposed threads and their assignments. **Allow** approves that batch only. **Always allow for this task** also changes the task policy. No setup is required when starting a conversation.
+The thread inspector shows **Sibling threads** below the task name for open threads. It offers **Never**, **Ask me first** (global default), and **Automatically**, subject to the provider concurrency limits. A single approval request can list several proposed threads and their assignments. **Allow** approves that batch only. **Always allow for this task** also changes the task policy. No setup is required when starting a conversation.
 
 ### Assignment lineage and sharing
 
@@ -353,6 +353,8 @@ Use the pin beside a task heading or thread in either grouping. Pinned appears a
 The SQLite database belongs to one trusted user. A pin references exactly one task or thread. Unique foreign keys prevent duplicates and the integer primary key sets the order. Authenticated edits swap adjacent visible positions in a transaction after checking the expected neighbor. A stale move refreshes the list and asks for a new move. Other failed writes offer Retry. Pin edits invalidate only the pin list across connected clients and never call the turn runner.
 
 ### Command palette
+
+In an open conversation, **Sibling threads permission** opens the inspector and focuses the task’s selector without changing its value.
 
 Use **Pin task** or **Unpin task** in a task overview and **Pin thread** or **Unpin thread** in a conversation. These use the same actions as the sidebar. Commands are unavailable for archived targets or while offline or saving.
 

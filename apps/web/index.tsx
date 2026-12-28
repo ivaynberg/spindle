@@ -17,7 +17,7 @@ import { ArrowLeft, ArrowUp, MessageSquare, Moon, Search, SquarePen, Sun, X } fr
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useArchive } from "./archive";
-import { AssignmentPolicy, Assignments } from "./assignments";
+import { Assignments } from "./assignments";
 import { SentAttachments, useAttachments } from "./attachments";
 import { Attention } from "./attention";
 import { Availability } from "./availability";
@@ -181,12 +181,13 @@ function Screen() {
     );
     return true;
   }
-  function showPulls() {
+  function showInspectorControl(target: "pull-heading" | "sibling-policy") {
     expand(true);
     requestAnimationFrame(() => {
-      const heading = document.getElementById("pull-heading");
-      heading?.focus();
-      heading?.scrollIntoView({ block: "start" });
+      const control = document.getElementById(target);
+      if (control?.matches(":disabled")) control.parentElement?.focus();
+      else control?.focus();
+      control?.scrollIntoView({ block: target === "pull-heading" ? "start" : "center" });
     });
   }
   if (reviewing && reviewing.id === id)
@@ -201,7 +202,7 @@ function Screen() {
           parent={reviewing.parent}
           close={(sent) => {
             if (sent || !reviewing.repo) expand(false);
-            else if (reviewing.parent !== undefined) showPulls();
+            else if (reviewing.parent !== undefined) showInspectorControl("pull-heading");
             else
               requestAnimationFrame(() =>
                 document.getElementById(`push-${reviewing.repo}`)?.focus(),
@@ -288,7 +289,12 @@ function Screen() {
             requestAnimationFrame(() => document.getElementById("thread-title")?.focus());
           }}
           add={group.length && !group[0].archived && !searching ? addThread : undefined}
-          pulls={active ? showPulls : undefined}
+          pulls={active ? () => showInspectorControl("pull-heading") : undefined}
+          siblingPolicy={
+            active && !active.settled && !searching
+              ? () => showInspectorControl("sibling-policy")
+              : undefined
+          }
           threads={threads.data ?? []}
           close={() => setPalette(undefined)}
           visit={visit}
@@ -854,7 +860,6 @@ function Conversation({
           )}
           <footer>
             {id && attachments.button(send.isPending)}
-            {id && <AssignmentPolicy online={online} id={id} />}
             {id ? (
               <div className={thread?.mode ? "pickers live-mode" : undefined}>
                 <span>

@@ -30,26 +30,35 @@ function useBoard(id: string) {
     data: board.data,
     send: mutation.mutate,
     pending: mutation.isPending,
+    saveFailed: mutation.isError,
     error: mutation.error || board.error,
   };
 }
 type Send = (change: Decision) => void;
 export function AssignmentPolicy({ id, online }: { id: string; online: boolean }) {
-  const { data, send, pending, error } = useBoard(id);
+  const { data, send, pending, error, saveFailed } = useBoard(id);
   return (
-    <label className="assignment-policy">
-      Sibling threads
+    <fieldset className="assignment-policy" tabIndex={-1} aria-label="Task permission">
+      <label htmlFor="sibling-policy">Sibling threads</label>
       <select
+        id="sibling-policy"
+        aria-describedby="sibling-scope"
         disabled={!online || pending || !data}
-        value={data?.policy ?? policies[0]}
+        value={data?.policy ?? ""}
         onChange={(e) => send({ op: "policy", policy: e.target.value as Policy })}
       >
+        {!data && <option value="">{error ? "Unavailable" : "Loading…"}</option>}
         {policies.map((p) => (
           <option key={p}>{p}</option>
         ))}
       </select>
-      {error && <span role="alert">{error.message}</span>}
-    </label>
+      <small id="sibling-scope">Applies to all threads in this task.</small>
+      {error && (
+        <span role="alert">
+          {saveFailed ? "Couldn’t save. Choose the option again." : error.message}
+        </span>
+      )}
+    </fieldset>
   );
 }
 function AssignmentRequest({

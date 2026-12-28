@@ -106,10 +106,15 @@
   justify-content: start;
 }
 .assignment-policy {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
+  margin: 10px 20px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.assignment-policy [role="alert"] {
+  color: var(--gold);
 }
 .assignment-card fieldset {
   min-width: 0;

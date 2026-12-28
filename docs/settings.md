@@ -68,7 +68,7 @@ Save an enabled macOS switch to request browser permission. If dismissed, reopen
 
 Settings apply across browsers on this server. SQLite saves the following fields together with a revision check. Reload parallel work if another client changed it. A section reset stages the factory values without touching active tasks.
 
-- **Create sibling threads** starts at **Ask me first**. Choose Never to block agent-created siblings or Automatically to allow them without confirmation, which may consume provider quota. Each new task copies the current setting. Use **Sibling threads** in the composer to change just that task. Existing tasks, siblings and forks keep their task policy.
+- **Create sibling threads** starts at **Ask me first**. Choose Never to block agent-created siblings or Automatically to allow them without confirmation, which may consume provider quota. Each new task copies the current setting. Use **Sibling threads** in the thread inspector to change just that task. Existing tasks, siblings and forks keep their task policy.
 - **Question timeout** starts at **15 minutes** and accepts positive whole minutes. The server reads the preference when a question opens. Existing deadlines survive preference changes and restarts.
 - **Provider slots** start at **20** per provider. Positive whole numbers only. Increasing capacity starts queued work and reducing it lets active turns finish.
 
