@@ -3,6 +3,45 @@ export const claudeMode = z.enum(["auto", "manual", "acceptEdits", "plan", "dont
 export type ClaudeMode = z.infer<typeof claudeMode>;
 export const agent = z.enum(["fixture", "codex", "claude"]);
 export type Agent = z.infer<typeof agent>;
+export const decisionQuestion = z
+  .strictObject({
+    key: z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/),
+    question: z.string().trim().min(1).max(500),
+    context: z.string().trim().max(2000).default(""),
+    options: z.array(z.string().trim().min(1).max(200)).max(5).default([]),
+    recommended: z.int().nonnegative().optional(),
+  })
+  .refine(
+    (q) =>
+      new Set(q.options).size === q.options.length &&
+      (q.recommended === undefined || q.recommended < q.options.length),
+  );
+export type UserDecision = z.infer<typeof decisionQuestion> & {
+  id: string;
+  thread: string;
+  created: number;
+  answer: string | null;
+};
+export type Overlap = {
+  repo: string;
+  path: string;
+  line: number;
+  base: string;
+  first: string;
+  second: string;
+};
+export type ConflictNotice = Overlap & {
+  id: string;
+  task: string;
+  state: "waiting" | "disputed" | "agreed" | "chosen" | "resolved";
+  owner: string | null;
+  human: boolean;
+};
+export type DecisionList = {
+  enabled: boolean;
+  questions: UserDecision[];
+  requests: { id: string; thread: string; label: string; answer: string | null }[];
+};
 const atMs = z.number().int().nonnegative().optional();
 const id = z.string().min(1);
 const resolvedReference = z.object({ label: id, detail: id, thread: z.uuid().optional() });

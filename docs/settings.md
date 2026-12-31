@@ -8,6 +8,32 @@ Open Settings from the sidebar footer or ⌘, (Ctrl+, elsewhere). Start on Gener
 
 Edits form one draft across sections. Preview theme immediately. **Reset section** stages only that section’s factory values. **Save changes** commits all changed fields and closes. Disable it when unchanged. Cancel, Escape and close discard the draft and reverse the preview. A failed save keeps the draft open with an inline explanation and retry. Opening or dismissing must preserve composer text, review drafts, scroll, thread selection and running work.
 
+## Experimental
+
+In **Settings → Experimental**, choose **On** or **Off** independently for **Decision Inbox** and **Conflict Prediction**. Both default to **Off**. Decision Inbox adds a sidebar count and **Open Decision Inbox** in the command palette. Select a suggested answer or write a custom reply, then choose **Send answer**. Open **Answered** to review replies. Use **Review in thread** or **Review delivery** for actions that require existing confirmation screens.
+
+Turning the inbox off hides the list and stops new structured requests. Existing questions remain answerable in the original thread.
+
+### Conflict Prediction
+
+Turn on **Conflict Prediction** to compare active worktrees while viewing a thread. The inspector shows the scan status. Select it or use **Show possible conflicts** in ⌘K to compare changes or open a thread. The initial layout follows the Review layout preference. Switching layouts here is temporary. Narrow screens stack the changes.
+
+The selected task is checked on entry and every 30 seconds while the tab is visible. **Refresh** checks immediately. An incomplete scan can still show results for other files. Retry once the worktrees are available and stable. Turning the preference off stops new scans and hides the results. A scan already in progress can finish.
+
+These are warnings about overlapping lines. Separate edits can still interact. Prediction alone never sends notices.
+
+### Automatic Conflict Coordination
+
+Enable **Conflict Prediction**, then **Automatic Conflict Coordination** and save. Coordination defaults to **Off**. Turning off prediction also switches off coordination. Both preferences apply to the server. Search ⌘K for **Automatic Conflict Coordination** to focus it. When prediction is off, this shortcut focuses the prerequisite.
+
+Use **Show possible conflicts** in ⌘K or open the inspector warning to check delivery. Each overlap creates a shared notice in the two affected threads. **Retry notices** repeats the scan after a failed write. Agents see notices when they check their thread inbox. No turn starts automatically, so idle agents may not respond until they resume.
+
+If agents propose different owners, select a thread in **Decision Inbox** or either affected conversation, then **Send decision to both**. The same choice appears in both threads. Ownership does not authorize edits or merges. A subsequent complete scan must verify that the overlap is gone. Turning off coordination hides notices and stops new ones. Existing records are retained.
+
+**Save changes** applies the choices to all browsers connected to this server and retains them across restarts. **Reset section** stages both flags as Off. If another browser saves first, use **Reload experimental settings** to discard the outdated flag draft, then reapply your changes.
+
+Search the command palette (⌘K or Ctrl+K by default) for either feature name to focus its selector without changing the value.
+
 ## Claude modes to ignore
 
 In **Settings → Agents**, check the modes to hide from the Claude Code picker and Shift+Tab, then save. Search ⌘K for **Claude modes to ignore** to focus the first checkbox. **Change Claude mode** focuses the filtered picker. The preview lists the modes you can switch to. Leave at least one unchecked. Clear a checkbox and save to restore that mode.

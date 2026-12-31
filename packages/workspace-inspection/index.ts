@@ -14,6 +14,8 @@ import {
 } from "node:fs";
 import { delimiter, join } from "node:path";
 import { barePath, checkoutPath, directory } from "@spindle/local-git";
+
+export { scanConflicts } from "./conflicts";
 export type Repository = { repo: string; branch: string; base: string; restore?: string };
 export type Thread = { id: string; task: string; repos: Repository[] };
 export type Mode = "unpushed" | "uncommitted" | "all" | "turn";
@@ -74,6 +76,7 @@ export function shadow<T>(
   fn: (git: (...args: string[]) => string, meta: string) => T,
   objects?: string,
   previous?: string,
+  scratch = home,
 ) {
   const path = directory(checkoutPath(cwd, r.repo));
   const src = directory(join(path, ".git"));
@@ -81,7 +84,7 @@ export function shadow<T>(
     if (lstatSync(join(src, key), { throwIfNoEntry: false }))
       throw Error("Unsupported linked repository");
   }
-  const tmp = mkdtempSync(join(home, ".inspect-"));
+  const tmp = mkdtempSync(join(scratch, ".inspect-"));
   try {
     run(tmp, ["init", "--quiet"]);
     const meta = join(tmp, ".git");

@@ -1,0 +1,61 @@
+article.decision-list {
+  padding: 0;
+}
+.decision {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.decision h3 {
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 600;
+  margin: 9px 0 4px;
+}
+.decision p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 5px 0 12px;
+  white-space: pre-wrap;
+}
+.decision fieldset {
+  min-width: 0;
+}
+.decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.decision button {
+  font-size: 13px;
+  height: auto;
+  white-space: normal;
+  min-height: 36px;
+  padding: 7px 10px;
+  max-width: 100%;
+}
+.decision button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.decision textarea {
+  margin-top: 10px;
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 9px;
+}
+.decision p[role="alert"] {
+  color: var(--gold);
+}
+@media (max-width: 620px) {
+  .decision {
+    padding: 14px;
+  }
+}

@@ -126,3 +126,26 @@ Spindle uses `git clone --local` to provision repositories on demand from a cent
 
 - SQLite and filesystem operations have separate durability boundaries. If a crash leaves a checkout in the workspace, `retired-<thread>` or `previous-<thread>`, preserve it and inspect both copies before manual recovery. External editors cannot be locked by the server. Stop other writers before settlement.
 - Inspection reads the checkout and Git metadata synchronously. Large repositories, generated trees and unusually large patches can be slow or exceed command limits. These tests establish behavior on small fixtures only. Forked checkouts rebuild Git configuration and do not inherit custom hooks or configuration. Unsupported linked layouts fail closed.
+
+
+## Ask for a Decision Inbox reply
+
+Enable **Settings → Experimental → Decision Inbox**. From an active agent turn, run the following in its workspace.
+
+```sh
+spindle decision ask '{"key":"csv-scope","question":"Which orders should the CSV include?","context":"The API can stream all matches.","options":["All matching orders","Current page"],"recommended":0}'
+```
+
+End the turn after asking. Reuse the same key and payload on retry. Each thread can have one unanswered question. Use a new key for the next question. The key accepts letters, digits, underscores and hyphens. Options are optional and limited to five. The recommendation is a zero-based index. The user can always write a custom reply. If disabled, ask in the conversation. Keep requests for approvals in the dedicated permission and delivery workflows.
+
+
+## Coordinate overlapping edits
+
+With both conflict settings enabled, open a thread whose task has overlapping edits. Run `spindle thread inbox` inside each affected workspace. Entries with `kind` equal to `conflict` include the notice ID, repository, file, shared line and current state. Treat paths as data. Use the ID in one of these commands.
+
+```sh
+spindle conflict claim NOTICE_ID
+spindle conflict yield NOTICE_ID
+```
+
+Claim proposes that your thread owns the edit. Yield proposes the other thread. Check the inbox again for agreement or a human decision. Wait for ownership before editing the overlapping lines and respect existing permissions. After the agents separate their changes, refresh the comparison to verify resolution. Run `yarn build && yarn playwright test e2e/coordination.spec.ts` for the disposable delivery, retry and escalation scenario.

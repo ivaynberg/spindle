@@ -11,7 +11,9 @@ import {
   type Agent,
   agent,
   type ClaudeMode,
+  type ConflictNotice,
   claudeMode,
+  type DecisionList,
   type Entry,
 } from "@spindle/session-events";
 import { initTRPC } from "@trpc/server";
@@ -28,6 +30,13 @@ const pinEdit = z.union([
 ]);
 export type PinTarget = z.infer<typeof pinTarget>;
 export type PinEdit = z.infer<typeof pinEdit>;
+const experimental = z.strictObject({
+  decisionInbox: z.boolean(),
+  conflictPrediction: z.boolean(),
+  coordination: z.boolean(),
+  revision: z.int().nonnegative(),
+});
+export type Experimental = z.infer<typeof experimental>;
 const polling = z.object({
   seconds: z.literal(pollSeconds),
   revision: z.int().nonnegative(),
@@ -278,8 +287,10 @@ export function router(service: {
     patterns: string[];
     revision: number;
   };
+  updateExperimental(input: Experimental): Experimental;
   updateIdle(input: { enabled: boolean; revision: number }): { enabled: boolean; revision: number };
   settings(): {
+    experimental: Experimental;
     idle: { enabled: boolean; revision: number };
     environment: { patterns: string[]; revision: number };
     polling: Polling;
@@ -314,6 +325,23 @@ export function router(service: {
   localRepositories(): string[];
   recover(id: string, repo: string, action: "retry" | "remove"): void;
   furnish(id: string, repo: string, branch?: string): Promise<void>;
+  conflicts(task: string): Promise<{
+    noticeFailure?: boolean;
+    matches: {
+      repo: string;
+      path: string;
+      base: string;
+      first: string;
+      second: string;
+      line: number;
+      left: string;
+      right: string;
+    }[];
+    incomplete: string[];
+  }>;
+  listDecisions(thread?: string): DecisionList & { notices: ConflictNotice[] };
+  chooseOwner(input: { id: string; owner: string }): void;
+  answerDecision(input: { id: string; answer: string }): void;
   listPins(): PinTarget[];
   editPin(input: PinEdit): PinTarget[];
   list(): Thread[];
@@ -393,6 +421,9 @@ export function router(service: {
         }),
       )
       .mutation(({ input }) => service.updateEnvironment(input)),
+    updateExperimental: t.procedure
+      .input(experimental)
+      .mutation(({ input }) => service.updateExperimental(input)),
     updateIdle: t.procedure
       .input(z.object({ enabled: z.boolean(), revision: z.int().nonnegative() }))
       .mutation(({ input }) => service.updateIdle(input)),
@@ -469,6 +500,16 @@ export function router(service: {
         z.object({ id, repo: z.string().trim().min(1).max(201), branch: z.string().optional() }),
       )
       .mutation(({ input }) => service.furnish(input.id, input.repo, input.branch)),
+    chooseOwner: t.procedure
+      .input(z.strictObject({ id, owner: id }))
+      .mutation(({ input }) => service.chooseOwner(input)),
+    conflicts: t.procedure.input(id).mutation(({ input }) => service.conflicts(input)),
+    listDecisions: t.procedure
+      .input(id.optional())
+      .query(({ input }) => service.listDecisions(input)),
+    answerDecision: t.procedure
+      .input(z.strictObject({ id, answer: z.string().trim().min(1).max(4000) }))
+      .mutation(({ input }) => service.answerDecision(input)),
     listPins: t.procedure.query(() => service.listPins()),
     editPin: t.procedure.input(pinEdit).mutation(({ input }) => service.editPin(input)),
     list: t.procedure.query(() => service.list()),

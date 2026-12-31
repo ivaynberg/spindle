@@ -5,6 +5,7 @@
   "layer": "adapter",
   "exports": "./index.ts",
   "dependencies": {
-    "@spindle/local-git": "workspace:*"
+    "@spindle/local-git": "workspace:*",
+    "tsx": "4.23.16"
   }
 }

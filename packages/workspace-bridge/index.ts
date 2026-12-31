@@ -35,10 +35,15 @@ type Repo = { repo: string; branch: string; base: string };
 type Thread = { id: string; task: string; title: string; taskTitle: string; repos: Repo[] };
 type Store = {
   assignment?: (id: string, args: string[]) => unknown;
+  coordination?: {
+    inbox: (thread: string) => unknown[];
+    vote: (thread: string, id: string, claim: boolean) => unknown;
+  };
+  askUser?: (thread: string, json: string) => unknown;
   question?: (id: string, op: string, target: string, text: string) => unknown;
   messages?: {
     send(sender: string, recipient: string, text: string): unknown;
-    inbox(id: string): unknown;
+    inbox(id: string): unknown[];
   };
   readSibling?: (id: string, target: string) => unknown;
   documents?: Documents;
@@ -114,6 +119,17 @@ export function bridge(home: string, store: Store, notify: () => void) {
     const [area, verb, input, branch] = args;
     if (area === "assignment" && store.assignment) return store.assignment(id, args.slice(1));
     switch (`${area} ${verb}`) {
+      case "conflict claim":
+      case "conflict yield": {
+        if (!store.coordination || args.length !== 3)
+          throw Error("Use spindle conflict claim ID or spindle conflict yield ID.");
+        const notice = store.coordination.vote(id, input, verb === "claim");
+        notify();
+        return notice;
+      }
+      case "decision ask":
+        if (!store.askUser || args.length !== 3) throw Error("Use spindle decision ask JSON");
+        return store.askUser(id, input);
       case "task show":
         return { task: row.task, title: row.taskTitle, thread: id, workspace: row.repos };
       case "thread list":
@@ -139,7 +155,7 @@ export function bridge(home: string, store: Store, notify: () => void) {
       }
       case "thread inbox":
         if (!store.messages || args.length !== 2) throw Error("Use spindle thread inbox.");
-        return store.messages.inbox(id);
+        return [...store.messages.inbox(id), ...(store.coordination?.inbox(id) ?? [])];
       case "task repos":
         return [...new Set(store.taskThreads(row.task).flatMap((t) => t.repos.map((r) => r.repo)))];
       case "repo status":

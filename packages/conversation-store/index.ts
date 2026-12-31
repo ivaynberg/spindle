@@ -14,11 +14,14 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 import { archiveStore } from "./archive";
 import { assignments } from "./assignments";
 import { assignBadge } from "./badges";
+import { coordinationStore } from "./coordination";
+import { decisionStore } from "./decisions";
 import { deletionStore } from "./deletion";
 import { deliveryStore } from "./delivery";
 import { documentStore } from "./documents";
 import { environmentStore } from "./environment";
 import { executionStore, type Request } from "./execution";
+import { experimentalStore } from "./experimental";
 import { idleStore } from "./idle";
 import { mergeStore } from "./merges";
 import { trustStore } from "./organizations";
@@ -154,6 +157,7 @@ CREATE TABLE IF NOT EXISTS __drizzle_migrations(id INTEGER PRIMARY KEY,hash TEXT
     if (!row) throw Error("Unknown thread");
     return threadRow(row);
   }
+  const decisions = decisionStore(db);
   const deletion = deletionStore(db, transaction);
   const archive = archiveStore(db, transaction, availableTaskTitle);
   function updateCompletion(fn: () => void) {
@@ -255,6 +259,7 @@ CREATE TABLE IF NOT EXISTS __drizzle_migrations(id INTEGER PRIMARY KEY,hash TEXT
     files: { id: string; name: string; data: Uint8Array }[] = [],
     request?: Request & {
       mode?: ClaudeMode;
+      decision?: { id: string; answer: string };
       assignment?: string;
       compact?: boolean;
       references?: ResolvedReference[];
@@ -265,6 +270,7 @@ CREATE TABLE IF NOT EXISTS __drizzle_migrations(id INTEGER PRIMARY KEY,hash TEXT
       if (existing) {
         if (db.prepare("SELECT settled FROM threads WHERE id=?").get(id)?.settled)
           throw Error("Reopen the thread first");
+        if (request?.decision) decisions.resolve(id, request.decision);
         const queued = queue(id);
         if (queued.held && (!queued.paused || request?.source === "sibling"))
           throw Error("Review the paused queue first.");
@@ -724,6 +730,9 @@ CREATE TABLE IF NOT EXISTS __drizzle_migrations(id INTEGER PRIMARY KEY,hash TEXT
         });
       },
     },
+    coordination: coordinationStore(db, transaction),
+    decisions,
+    experimental: experimentalStore(db),
     idle: idleStore(db, execution, transaction, insert),
     isIdleTurn: (id: string) => !!latestPrompt(id).prompt.idle,
     scheduling: {

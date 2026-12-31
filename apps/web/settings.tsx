@@ -1,4 +1,4 @@
-import type { Limits, Polling } from "@spindle/api-contracts";
+import type { Experimental, Limits, Polling } from "@spindle/api-contracts";
 import { policies } from "@spindle/assignments";
 import { pollSeconds } from "@spindle/conversation";
 import {
@@ -17,6 +17,7 @@ import {
   Bell,
   Bot,
   Columns2,
+  FlaskConical,
   GitBranch,
   History,
   Keyboard,
@@ -30,6 +31,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { modes } from "./claude-mode";
 import { api, queryClient } from "./client";
 import { useEnvironment } from "./environment";
+import { ExperimentalFields, type Flag, flags } from "./experimental";
 import { AgentAvailability } from "./first-run";
 import { NotificationSettings, requestAlerts } from "./notification-settings";
 import { mac, savePrefs, usePrefs } from "./preferences";
@@ -46,6 +48,7 @@ const tabs = {
   Shortcuts: Keyboard,
   GitHub: GitBranch,
   History,
+  Experimental: FlaskConical,
   Server,
 };
 type Tab = keyof typeof tabs;
@@ -59,6 +62,7 @@ const groups: Record<Tab, Key[]> = {
   Shortcuts: ["nextWaiting", "palette", "stopTurn"],
   GitHub: [],
   History: [],
+  Experimental: [],
   Server: [],
 };
 const labels: Record<Key, [string, string]> = {
@@ -98,7 +102,9 @@ const choices = {
 };
 
 export function useSettings(online: boolean) {
-  const [open, setOpen] = useState<Tab | "Modes" | "Environment" | "Idle" | "Recap">();
+  const [open, setOpen] = useState<
+    Tab | { flag: Flag } | "Modes" | "Environment" | "Idle" | "Recap"
+  >();
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
@@ -119,6 +125,7 @@ export function useSettings(online: boolean) {
     openShortcuts: () => setOpen("Shortcuts"),
     openRecap: () => setOpen("Recap"),
     openIgnoredModes: () => setOpen("Modes"),
+    openFlag: (flag: Flag) => setOpen({ flag }),
     openIdle: () => setOpen("Idle"),
     openEnvironment: () => setOpen("Environment"),
     openAgents: () => setOpen("Agents"),
@@ -138,13 +145,16 @@ export function useSettings(online: boolean) {
           <SettingsDialog
             focusRecap={open === "Recap"}
             focusModes={open === "Modes"}
+            focusFlag={typeof open === "object" ? open.flag : undefined}
             focusIdle={open === "Idle"}
             initialTab={
               open === "Recap"
                 ? "General"
                 : open === "Modes" || open === "Idle" || open === "Environment"
                   ? "Agents"
-                  : open
+                  : typeof open === "object"
+                    ? "Experimental"
+                    : open
             }
             focusEnvironment={open === "Environment"}
             online={online}
@@ -161,11 +171,13 @@ function SettingsDialog({
   initialTab,
   focusRecap,
   focusModes,
+  focusFlag,
   focusIdle,
   focusEnvironment,
 }: {
   focusRecap: boolean;
   focusModes: boolean;
+  focusFlag?: Flag;
   focusIdle: boolean;
   focusEnvironment: boolean;
   initialTab: Tab;
@@ -190,6 +202,14 @@ function SettingsDialog({
     refetchOnMount: "always",
   });
   const remote = server.data;
+  const [experimental, setExperimental] = useState<Experimental>();
+  const experimentalStale =
+    !!experimental && experimental.revision !== remote?.experimental.revision;
+  function editExperimental(next: Experimental) {
+    setExperimental(
+      flags.some(({ key }) => next[key] !== remote?.experimental[key]) ? next : undefined,
+    );
+  }
   const [idle, setIdle] = useState<NonNullable<typeof remote>["idle"]>();
   const idleStale = !!idle && idle.revision !== remote?.idle.revision;
   const idleChanged = !!idle && idle.enabled !== remote?.idle.enabled;
@@ -249,6 +269,7 @@ function SettingsDialog({
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    dialog?.querySelector(".settings-tabs [aria-current]")?.scrollIntoView({ block: "nearest" });
     return () => {
       dialog?.close();
       // A successful installation can remove the button that opened Settings.
@@ -259,23 +280,29 @@ function SettingsDialog({
       usePrefs.setState({ preview: undefined });
     };
   }, []);
-  const focusPending = useRef(focusModes || focusEnvironment || focusIdle || focusRecap);
+  const focusPending = useRef(
+    !!focusFlag || focusModes || focusEnvironment || focusIdle || focusRecap,
+  );
   useLayoutEffect(() => {
     if (focusPending.current && (remote || focusModes || focusRecap)) {
       focusPending.current = false;
       const target = ref.current?.querySelector<HTMLElement>(
-        focusModes
-          ? ".ignored-modes input"
-          : focusRecap
-            ? "#recap"
-            : focusIdle
-              ? "#idle-policy"
-              : "#environment-patterns",
+        focusFlag
+          ? `#${focusFlag}`
+          : focusModes
+            ? ".ignored-modes input"
+            : focusRecap
+              ? "#recap"
+              : focusIdle
+                ? "#idle-policy"
+                : "#environment-patterns",
       );
-      target?.focus();
+      if (focusFlag === "coordination" && target?.matches(":disabled"))
+        ref.current?.querySelector<HTMLElement>("#conflictPrediction")?.focus();
+      else target?.focus();
       if (focusRecap) target?.scrollIntoView({ block: "center" });
     }
-  }, [remote, focusModes, focusIdle, focusRecap]);
+  }, [remote, focusFlag, focusModes, focusIdle, focusRecap]);
   function edit(values: Partial<Preferences>) {
     if (values.palette || values.stopTurn) setShortcutError("");
     setDraft({ ...draft, ...values });
@@ -286,7 +313,14 @@ function SettingsDialog({
       environment.reset();
       if (remote) setIdle({ ...remote.idle, enabled: false });
     }
-    if (tab === "History" && remote) {
+    if (tab === "Experimental" && remote)
+      editExperimental({
+        revision: remote.experimental.revision,
+        decisionInbox: false,
+        conflictPrediction: false,
+        coordination: false,
+      });
+    else if (tab === "History" && remote) {
       editPeriod(7);
       setArchive({ ...remote.archive, days: null });
     } else if (tab === "Parallel work" && remote)
@@ -378,6 +412,16 @@ function SettingsDialog({
         setIdle(undefined);
         savedSections += "Idle compaction saved. ";
       }
+      if (experimental) {
+        failure = "Couldn’t save experimental settings. Check the connection and retry.";
+        const saved = await api.updateExperimental.mutate(experimental);
+        queryClient.setQueryData<typeof remote>(
+          ["settings"],
+          (old) => old && { ...old, experimental: saved },
+        );
+        setExperimental(undefined);
+        savedSections += "Experimental settings saved. ";
+      }
       failure = "";
       savePrefs(changes, base);
       if (changes.ciMac === "on" || changes.inputMac === "on" || changes.commentMac === "on")
@@ -395,6 +439,7 @@ function SettingsDialog({
   const disconnected = !online || !hasNetwork || server.isPaused || server.isError;
   const unavailable = disconnected || !remote;
   const dirty =
+    !!experimental ||
     idleChanged ||
     environment.changed ||
     archiveChanged ||
@@ -408,6 +453,8 @@ function SettingsDialog({
     modesValid &&
     validPreference("recapMinutes", draft.recapMinutes) &&
     dirty &&
+    !experimentalStale &&
+    !(experimental && unavailable) &&
     !idleStale &&
     !(idleChanged && unavailable) &&
     !environment.blocked &&
@@ -477,6 +524,26 @@ function SettingsDialog({
           </select>
           <div key={tab}>
             <h2>{tab}</h2>
+            {tab === "Experimental" && (
+              <>
+                {disconnected && (
+                  <div role="alert">
+                    Experimental settings unavailable.{" "}
+                    <Button variant="outline" onClick={() => void server.refetch()}>
+                      Retry
+                    </Button>
+                  </div>
+                )}
+                {!remote && !disconnected && <p role="status">Loading experimental settings…</p>}
+                {remote && (
+                  <ExperimentalFields
+                    value={experimental ?? remote.experimental}
+                    disabled={unavailable || experimentalStale}
+                    change={editExperimental}
+                  />
+                )}
+              </>
+            )}
             {tab === "Notifications" ? (
               <NotificationSettings draft={draft} edit={edit} />
             ) : (
@@ -807,6 +874,21 @@ function SettingsDialog({
           </div>
         </fieldset>
       </div>
+      {experimentalStale && (
+        <div role="alert">
+          Experimental settings changed elsewhere.{" "}
+          <Button
+            variant="outline"
+            onClick={() => {
+              setExperimental(undefined);
+              setError("");
+              setTab("Experimental");
+            }}
+          >
+            Reload experimental settings
+          </Button>
+        </div>
+      )}
       {idleStale && (
         <div role="alert">
           Idle compaction changed elsewhere.{" "}
@@ -922,6 +1004,7 @@ function SettingsDialog({
               busy ||
               (tab === "Agents" && (unavailable || environment.stale)) ||
               (tab === "History" && (unavailable || !!stalePeriod)) ||
+              (tab === "Experimental" && (unavailable || experimentalStale)) ||
               (tab === "Parallel work" && (unavailable || !!outdated)) ||
               (tab === "GitHub" && (unavailable || !!stale))
             }

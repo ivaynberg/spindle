@@ -370,3 +370,28 @@ test("interrupted deletion replays only owned refs and preserves another task th
     rmSync(home, { recursive: true, force: true });
   }
 }, 30000);
+
+test("a sibling settling invalidates an in-flight conflict scan", async () => {
+  const home = mkdtempSync("/tmp/sp-scan-");
+  const store = openStore(join(home, "db"));
+  const work = bridge(home, store, () => {});
+  try {
+    const life = lifecycle(home, store, work, () => {});
+    const first = store.begin("First");
+    const peer = store.begin("Peer", undefined, "fixture", "local", first);
+    for (const id of [first, peer]) {
+      store.append(id, { kind: "done", summary: "ok" });
+      store.register(id, "org/web", "main", "base");
+      work.workspace(id);
+    }
+    const task = store.thread(first).task;
+    const scan = life.conflicts(task);
+    store.mark(peer, true);
+    await expect(scan).rejects.toThrow("Worktrees changed");
+    expect(await life.conflicts(task)).toEqual({ matches: [], incomplete: [] });
+  } finally {
+    work.close();
+    store.close();
+    rmSync(home, { force: true, recursive: true });
+  }
+});

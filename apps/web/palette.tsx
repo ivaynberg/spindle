@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "./client";
+import { type Flag, flags } from "./experimental";
 import type { Selection } from "./history-search";
 import { quickChange, useDark, usePrefs } from "./preferences";
 import { binding, shortcutLabel } from "./shortcut";
@@ -78,6 +79,9 @@ type PaletteProps = {
   notifications: () => void;
   recapSettings: () => void;
   ignoredModes: () => void;
+  conflicts?: () => void;
+  inbox?: () => void;
+  openFlag: (flag: Flag) => void;
   idle: () => void;
   compact?: () => void;
   environment: () => void;
@@ -98,6 +102,9 @@ function useResults(
     notifications,
     recapSettings,
     ignoredModes,
+    conflicts,
+    inbox,
+    openFlag,
     idle,
     compact,
     environment,
@@ -162,6 +169,26 @@ function useResults(
   }
   if (filter === "All" || filter === "Actions") {
     const actions = [
+      ...(conflicts
+        ? [
+            {
+              label: "Show possible conflicts",
+              detail: "Current task",
+              icon: <GitPullRequest />,
+              run: conflicts,
+            },
+          ]
+        : []),
+      ...(inbox
+        ? [
+            {
+              label: "Open Decision Inbox",
+              detail: "Pending questions",
+              icon: <MessagesSquare />,
+              run: inbox,
+            },
+          ]
+        : []),
       ...(pin ? [{ ...pin, icon: <Pin /> }] : []),
       ...(deleteTask
         ? [
@@ -197,6 +224,12 @@ function useResults(
         icon: <SlidersHorizontal />,
         run: ignoredModes,
       },
+      ...flags.map(({ key, label }) => ({
+        label,
+        detail: "Settings · Experimental",
+        icon: <SlidersHorizontal />,
+        run: () => openFlag(key),
+      })),
       {
         label: "Idle context compaction",
         detail: "Settings · Agents",

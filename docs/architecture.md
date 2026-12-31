@@ -213,6 +213,24 @@ Feature 3 uses a temporary Git directory for inspection. The server reads clone 
 
 ## Collaboration
 
+### Conflict Prediction
+
+An open thread can request a scan of its task when the server flag is enabled. The server derives all checkout paths and shares concurrent requests for the same task. It excludes archived tasks and settled threads. The browser polls every 30 seconds in the foreground, independently of transcript updates. The inspector and **Show possible conflicts** in ⌘K open the same comparison.
+
+A local child process runs Git in disposable inspection directories. Each comparison uses the two HEADs’ merge base and snapshots of the current on-disk files, including nonignored new files. The real indexes and refs are untouched. Distinct edits covering common base lines or the same insertion point are flagged. Equal edits and adjacent ranges are skipped. The scanner verifies the snapshots again before returning a pair. Ambiguous ancestry, unsupported binary edits, oversized comparisons and changed or inaccessible checkouts produce an incomplete result. Each pair requires four snapshots including verification, so large groups can reach the 60-second worker limit. The parent removes temporary scan files even on timeout and rejects results if the eligible worktrees changed. The scan never pushes or merges changes.
+
+### Automatic Conflict Coordination
+
+An authenticated scan mutation can also reconcile notices when both experimental preferences are on. The server checks the saved settings revision after scanning. It derives participants and paths from the scan. A SQLite transaction creates one shared notice for each active overlap, keyed by task, thread pair, repository, path, merge base and line. The two thread inboxes read that row directly. Retrying the same scan cannot duplicate delivery. No patch text is stored. A complete scan closes absent overlaps. An incomplete result never closes one. A later recurrence gets a new ID.
+
+The workspace bridge binds each proposal to the calling thread. A claim proposes the caller, and yielding proposes its peer. Matching proposals record agreement. Different proposals require a human decision in the two threads or the optional Decision Inbox. Only the authenticated web action can settle a disagreement. Duplicate choices are idempotent and competing changes fail. All participants see the same owner. The notice never queues a turn, changes a provider permission or authorizes a merge.
+
+### Decision Inbox
+
+With the server flag enabled, an active agent can use `spindle decision ask` to request one human decision at a time. The workspace socket identifies the thread. A stable key makes a repeated question idempotent. The agent finishes its turn to release capacity. Ordinary messages and sibling questions do not create decisions.
+
+The sidebar and **Open Decision Inbox** palette action show explicit questions from unarchived tasks. Document access, assignment reviews, execution approvals and delivery questions link back to their own screens. An answer grants no permissions. Saving the answer and inserting a user turn share a SQLite transaction. Retrying an identical submission succeeds without another turn. Competing answers cannot replace the first. Thread deletion cascades to its decisions.
+
 ### Agent permission to create sibling threads
 
 The user controls whether agents can create sibling threads per task. All threads in a task share the policy. Agents cannot change it.

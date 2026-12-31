@@ -21,6 +21,7 @@ import {
   fingerprint,
   inspect,
   review,
+  scanConflicts,
   shadow,
   type Thread,
 } from "@spindle/workspace-inspection";
@@ -258,7 +259,27 @@ export function lifecycle(
       )
       .map((r) => r.repo);
   }
+  function candidates(task: string) {
+    const threads = store.taskThreads(task).filter((t) => !t.settled && !t.archived);
+    const counts = new Map<string, number>();
+    for (const t of threads)
+      for (const r of t.repos) counts.set(r.repo, (counts.get(r.repo) ?? 0) + 1);
+    return threads.flatMap((t) => {
+      const repos = t.repos.filter((r) => (counts.get(r.repo) ?? 0) > 1);
+      if (!repos.length) return [];
+      available(t.id);
+      return [{ id: t.id, task, repos, cwd: work.workspacePath(t.id) }];
+    });
+  }
   return {
+    async conflicts(task: string) {
+      const initial = candidates(task);
+      if (!initial.length) return { matches: [], incomplete: [] };
+      const result = await scanConflicts(home, initial);
+      if (JSON.stringify(initial) !== JSON.stringify(candidates(task)))
+        throw Error("Worktrees changed. Retry the scan.");
+      return result;
+    },
     assertIdle,
     retryDeletion,
     deleteTask,

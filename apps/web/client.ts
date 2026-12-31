@@ -32,7 +32,7 @@ export function connect(change: (state: Connection) => void) {
   function refresh() {
     // Streaming activity must not restart paginated GitHub discovery.
     void queryClient.invalidateQueries({
-      predicate: (q) => q.queryKey[0] !== "githubRepositories",
+      predicate: (q) => q.queryKey[0] !== "githubRepositories" && q.queryKey[0] !== "conflicts",
     });
   }
   function retry(state: Connection = "offline") {

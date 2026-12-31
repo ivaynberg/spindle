@@ -233,6 +233,10 @@ Historical verdicts and revision IDs refer to the original development history. 
 
 | Feature | UX expert | Graphic designer | Software architect | Code complexity reviewer | Final revision |
 | --- | --- | --- | --- | --- | --- |
+| Automatic Conflict Coordination | [Passed](reviews/phase-coordination/ux.md) | [Passed](reviews/phase-coordination/graphic-design.md) | [Passed](reviews/phase-coordination/architecture.md) | [Passed](reviews/phase-coordination/complexity.md) | Snapshot `09a001f6` on `51eabd8` |
+| Conflict Prediction | [Passed](reviews/phase-conflicts/ux.md) | [Passed](reviews/phase-conflicts/graphic-design.md) | [Passed](reviews/phase-conflicts/architecture.md) | [Passed](reviews/phase-conflicts/complexity.md) | Snapshot `69d79a6b` on `51eabd8` |
+| Decision Inbox | [Passed](reviews/phase-inbox/ux.md) | [Passed](reviews/phase-inbox/graphic-design.md) | [Passed](reviews/phase-inbox/architecture.md) | [Passed](reviews/phase-inbox/complexity.md) | Snapshot `96f204bc` on `51eabd8` |
+| Experimental settings | [Passed](reviews/phase-experimental/ux.md) | [Passed](reviews/phase-experimental/graphic-design.md) | [Passed](reviews/phase-experimental/architecture.md) | [Passed](reviews/phase-experimental/complexity.md) | Snapshot `14c51c6d` on `51eabd8` |
 | 5f | Pending | Pending | Pending | Pending | — |
 | 8a | [Passed](reviews/phase-8a/ux.md) | [Passed](reviews/phase-8a/graphic-design.md) | [Passed](reviews/phase-8a/architecture.md) | [Passed](reviews/phase-8a/complexity.md) | Snapshot `43dd914c` on `87063fc` |
 | 8b | Pending | Pending | Pending | Pending | — |

@@ -24,10 +24,12 @@ import { Availability } from "./availability";
 import { cycleMode, ModePicker, useClaudeMode } from "./claude-mode";
 import { api, type Connection, connect, login, queryClient } from "./client";
 import { useCommands } from "./commands";
+import { useConflicts } from "./conflicts";
 import { useDeletion } from "./deletion";
 import { DeliveryView } from "./delivery";
 import { AgentSetup, StartupNotice } from "./first-run";
 import { HistorySearch, type Selection } from "./history-search";
+import { useInbox } from "./inbox";
 import { Inspector } from "./inspector";
 import { useMerges } from "./manual-merge";
 import { modelError, Pickers, useModels } from "./models";
@@ -63,7 +65,11 @@ function Screen() {
     error,
   } = usePrefs();
 
-  const [searching, search] = useState(false);
+  const [panel, setPanel] = useState<"history" | "inbox" | "conflicts">();
+  const searching = !!panel;
+  function search(show: boolean) {
+    setPanel(show ? "history" : undefined);
+  }
   const [selection, select] = useState<Selection>();
   const previous = useRef<Selection | undefined>(undefined);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -114,6 +120,27 @@ function Screen() {
     disconnect.current = connect(setOnline);
   }
   const threads = useQuery({ queryKey: ["threads"], queryFn: () => api.list.query() });
+  function openInbox() {
+    expand(false);
+    setPanel("inbox");
+    requestAnimationFrame(() => document.getElementById("thread-title")?.focus());
+  }
+  const inbox = useInbox(
+    id,
+    threads.data ?? [],
+    online,
+    panel === "inbox",
+    openInbox,
+    visit,
+    (key) => {
+      search(false);
+      expand(false);
+      void navigate({ to: `/delivery/${key}` });
+    },
+  );
+  useEffect(() => {
+    if (panel === "inbox" && inbox.enabled === false) setPanel(undefined);
+  }, [panel, inbox.enabled]);
   const task = useTask(threads.data, threads.isError, threads.refetch);
   const draft = useModels(task.agent ?? choice, !id && !taskId, true);
   const navigate = useNavigate();
@@ -145,6 +172,26 @@ function Screen() {
   }
   const insert = useRef<((value: string) => boolean) | null>(null);
   const active = threads.data?.find((t) => t.id === id);
+  const comparing = panel === "conflicts";
+  const conflicts = useConflicts(
+    active,
+    threads.data ?? [],
+    online,
+    comparing,
+    inbox,
+    () => {
+      expand(false);
+      setPanel("conflicts");
+    },
+    () => {
+      setPanel(undefined);
+      requestAnimationFrame(() => {
+        const button = document.getElementById("conflict-trigger");
+        (button?.offsetWidth ? button : document.getElementById("thread-title"))?.focus();
+      });
+    },
+    visit,
+  );
   const deletion = useDeletion(
     searching ? undefined : (overviewId ?? active?.task),
     threads.data ?? [],
@@ -213,7 +260,10 @@ function Screen() {
       </div>
     );
   return (
-    <main data-inspector={expanded} className={dark ? "dark" : ""}>
+    <main
+      data-inspector={expanded}
+      className={`${dark ? "dark" : ""} ${comparing ? "review" : ""}`}
+    >
       <nav
         data-searching={searching}
         onClickCapture={(e) => {
@@ -224,45 +274,56 @@ function Screen() {
           }
         }}
       >
-        <header>
-          <img src="/icon.svg" alt="" width="25" />
-          Spindle{" "}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="ml-auto"
-            aria-label="Toggle theme"
-            onClick={() => quickChange({ theme: dark ? "light" : "dark" })}
-          >
-            {dark ? <Sun /> : <Moon />}
-          </Button>
-        </header>
-        <Link to="/" activeOptions={{ exact: true }}>
-          <SquarePen />
-          New thread
-        </Link>
+        {comparing ? (
+          conflicts.files
+        ) : (
+          <>
+            <header>
+              <img src="/icon.svg" alt="" width="25" />
+              Spindle{" "}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="ml-auto"
+                aria-label="Toggle theme"
+                onClick={() => quickChange({ theme: dark ? "light" : "dark" })}
+              >
+                {dark ? <Sun /> : <Moon />}
+              </Button>
+            </header>
+            <Link to="/" activeOptions={{ exact: true }}>
+              <SquarePen />
+              New thread
+            </Link>
+          </>
+        )}
         <PaletteTrigger open={() => setPalette({ text: "", filter: "All" })} />
-        <button
-          type="button"
-          className="search-trigger"
-          ref={trigger}
-          aria-pressed={searching}
-          onClick={() => {
-            expand(false);
-            search(!searching);
-          }}
-        >
-          <Search />
-          Search history
-        </button>
-        <Pins.Provider value={pins}>
-          <Attention threads={threads.data?.filter((t) => !t.archived) ?? []} />
-        </Pins.Provider>
-        {threads.data?.length === 0 && (
-          <div className="hint">
-            <MessageSquare />
-            Your threads will appear here.
-          </div>
+        {!comparing && (
+          <>
+            <button
+              type="button"
+              className="search-trigger"
+              ref={trigger}
+              aria-pressed={panel === "history"}
+              onClick={() => {
+                expand(false);
+                search(panel !== "history");
+              }}
+            >
+              <Search />
+              Search history
+            </button>
+            {inbox.trigger}
+            <Pins.Provider value={pins}>
+              <Attention threads={threads.data?.filter((t) => !t.archived) ?? []} />
+            </Pins.Provider>
+            {threads.data?.length === 0 && (
+              <div className="hint">
+                <MessageSquare />
+                Your threads will appear here.
+              </div>
+            )}
+          </>
         )}
         {settings.button} {error && <p role="alert">{error}</p>}
       </nav>
@@ -305,6 +366,9 @@ function Screen() {
           notifications={settings.openNotifications}
           recapSettings={settings.openRecap}
           ignoredModes={settings.openIgnoredModes}
+          conflicts={conflicts.open}
+          inbox={inbox.enabled ? inbox.open : undefined}
+          openFlag={settings.openFlag}
           idle={settings.openIdle}
           compact={
             compact &&
@@ -320,7 +384,9 @@ function Screen() {
           settings={settings.openShortcuts}
         />
       )}
+      {conflicts.view}
       <section
+        style={comparing ? { display: "none" } : undefined}
         aria-label="Conversation panel"
         onKeyDown={(e) => {
           if (
@@ -342,17 +408,22 @@ function Screen() {
             tabIndex={-1}
             aria-live="polite"
             className="truncate"
-            title={active?.title}
+            title={searching ? undefined : active?.title}
           >
             {searching
-              ? "Search history"
+              ? panel === "inbox"
+                ? "Decision Inbox"
+                : "Search history"
               : deliveryId
                 ? `${group[0]?.taskTitle ?? "Task"} / Delivery`
                 : (group[0]?.taskTitle ?? active?.title ?? (taskId ? "Task" : "New thread"))}
           </span>
-          <small role="status" className={online ? "connected" : "offline"}>
-            {online ? "Connected" : connection === "expired" ? "Sign in again" : "Reconnecting…"}
-          </small>
+          {panel === "inbox" && inbox.toggle}
+          {!(panel === "inbox" && online) && (
+            <small role="status" className={online ? "connected" : "offline"}>
+              {online ? "Connected" : connection === "expired" ? "Sign in again" : "Reconnecting…"}
+            </small>
+          )}
           <Button
             className="inspector-toggle"
             variant="outline"
@@ -365,7 +436,8 @@ function Screen() {
         </header>
         {online && !(expanded && window.innerWidth <= 950) && <Notices threads={threads.data} />}
         <Availability connection={connection} retry={retryConnection} />
-        {searching && (
+        {panel === "inbox" && inbox.list}
+        {panel === "history" && (
           <HistorySearch
             previous={previous.current}
             close={closeSearch}
@@ -418,6 +490,7 @@ function Screen() {
           ) : (
             <AgentSetup.Provider value={settings.openAgents}>
               <Conversation
+                decisions={inbox.thread}
                 paletteOpen={!!palette}
                 setCompact={setCompact}
                 insert={insert}
@@ -440,7 +513,9 @@ function Screen() {
           )}
         </div>
       </section>
-      {searching ? (
+      {comparing ? null : panel === "inbox" ? (
+        inbox.inspector
+      ) : searching ? (
         <aside id="inspector">
           <header>Inspector</header>
           <h3>Search scope</h3>
@@ -453,6 +528,7 @@ function Screen() {
         <TaskInspector group={group} />
       ) : (
         <Inspector
+          conflicts={conflicts.trigger}
           deleteButton={deletion.button}
           reopen={archival.reopen}
           prepare={prepare}
@@ -472,6 +548,7 @@ function Screen() {
 }
 
 function Conversation({
+  decisions,
   paletteOpen,
   setCompact,
   insert,
@@ -487,6 +564,7 @@ function Conversation({
   agent,
   choose,
 }: {
+  decisions: React.ReactNode;
   paletteOpen: boolean;
   setCompact: (action?: { id: string; run: () => void }) => void;
   insert: React.RefObject<((value: string) => boolean) | null>;
@@ -739,6 +817,7 @@ function Conversation({
             editor.current?.focus();
           }}
         >
+          {decisions}
           {thread && <Assignments online={online} thread={thread} />}
         </TranscriptView>
       )}

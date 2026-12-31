@@ -25,6 +25,7 @@ test("two tasks, three workspaces, overlapping clones, competing pushes and reco
         if (!row) throw Error("Unknown thread");
         return structuredClone(row);
       },
+      askUser: (thread, json) => ({ thread, question: JSON.parse(json).question }),
       taskThreads: (task) => rows.filter((t) => t.task === task),
       register(id, repo, branch, base) {
         if (rejectFirst) {
@@ -72,6 +73,12 @@ test("two tasks, three workspaces, overlapping clones, competing pushes and reco
     for (const name of ["api", "web"])
       await setup("clone", "--bare", seed, join(home, "repositories/acme", `${name}.git`));
     for (const row of rows) await service.start(row.id);
+    const question = JSON.stringify({ key: "scope", question: "Which orders?" });
+    expect(JSON.parse(await cli("second", "decision", "ask", question))).toEqual({
+      thread: "second",
+      question: "Which orders?",
+    });
+    await expect(cli("first", "decision", "ask", "second", question)).rejects.toThrow();
     const unauthorized = await new Promise<string>((resolve, reject) => {
       const socket = connect(join(service.workspace("first"), ".s"));
       socket.once("error", reject);

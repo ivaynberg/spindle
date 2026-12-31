@@ -63,6 +63,7 @@ function AddRepo({ thread }: { thread: Thread }) {
   );
 }
 export function Inspector({
+  conflicts,
   deleteButton,
   reopen,
   prepare,
@@ -73,6 +74,7 @@ export function Inspector({
   active,
   agent,
 }: {
+  conflicts: React.ReactNode;
   deleteButton: React.ReactNode;
   reopen?: () => void;
   online: boolean;
@@ -108,6 +110,7 @@ export function Inspector({
         <AssignmentInspector online={online} key={`assignments-${active.id}`} id={active.id} />
       )}
       {active && <Lifecycle reopen={reopen} thread={active} review={() => review()} />}
+      {conflicts}
       <h3>{active?.settled ? "Restore points" : "Worktrees"}</h3>
       {active?.repos.length ? (
         active.repos.map((r) => (

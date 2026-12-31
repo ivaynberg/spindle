@@ -122,6 +122,13 @@ test("ancestry is directional, private requests are version checked, existing ta
     expect(() => read(deep, task, "Private")).toThrow();
     a.command(deep, ["request", task, "Private", "Why"]);
     const req = a.board(deep).requests[0];
+    s.experimental.update({ ...s.experimental.settings(), decisionInbox: true });
+    expect(s.decisions.list().requests).toContainEqual({
+      id: req.id,
+      thread: deep,
+      label: "Document access · Private",
+      answer: null,
+    });
     s.documents.write(task, "Private", "two", 1);
     const answer: Decision = { op: "answer", request: req.id, version: 1, action: "copy" };
     expect(() => a.decide(deep, answer)).toThrow("changed");

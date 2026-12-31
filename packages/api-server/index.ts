@@ -63,6 +63,12 @@ export function serve(
     home,
     {
       ...store,
+      askUser(id, json) {
+        life.available(id);
+        const result = store.decisions.ask(id, json);
+        notify();
+        return result;
+      },
       question(id, op, target, text) {
         life.assertIdle(id);
         if (store.questions.expire()) notify();
@@ -310,7 +316,59 @@ export function serve(
     shutdown.signal,
     polling,
   );
+  const scans = new Map<string, ReturnType<typeof life.conflicts>>();
   const api = router({
+    async conflicts(task) {
+      const flags = store.experimental.settings();
+      if (!flags.conflictPrediction) throw Error("Conflict Prediction is disabled.");
+      let scan = scans.get(task);
+      if (!scan) {
+        scan = life.conflicts(task).finally(() => scans.delete(task));
+        scans.set(task, scan);
+      }
+      const result = await scan;
+      if (closed || store.experimental.settings().revision !== flags.revision)
+        throw Error("Settings changed. Retry the scan.");
+      if (flags.coordination) {
+        try {
+          if (store.coordination.reconcile(task, result)) notify();
+        } catch {
+          return { ...result, noticeFailure: true };
+        }
+      }
+      return result;
+    },
+    listDecisions(thread) {
+      return { ...store.decisions.list(thread), notices: store.coordination.list(thread) };
+    },
+    chooseOwner(input) {
+      store.coordination.choose(input.id, input.owner);
+      notify();
+    },
+    answerDecision(input) {
+      const item = store.decisions.get(input.id);
+      if (item.answer === input.answer) return;
+      if (item.answer !== null) throw Error("Already answered.");
+      const id = item.thread;
+      const t = life.available(id);
+      if (t.working || t.archived) throw Error("Wait for the thread to be available.");
+      life.review(id, "turn", true);
+      store.begin(
+        `Answer to decision ${item.key}: ${input.answer}`,
+        id,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        [],
+        [],
+        [],
+        { source: "user", decision: input },
+      );
+      void activate(id, true);
+      notify();
+    },
     listPins: store.pins.list,
     editPin(input) {
       const result = store.pins.edit(input);
@@ -351,12 +409,18 @@ export function serve(
       notify(result.expired > 0);
       return result.settings;
     },
+    updateExperimental(input) {
+      const saved = store.experimental.update(input);
+      notify();
+      return saved;
+    },
     updateIdle(input) {
       const saved = store.idle.update(input);
       notify();
       return saved;
     },
     settings: () => ({
+      experimental: store.experimental.settings(),
       idle: store.idle.policy(),
       environment: store.environment(),
       polling: store.pulls.polling(),

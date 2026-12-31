@@ -808,6 +808,7 @@ __metadata:
   resolution: "@spindle/workspace-inspection@workspace:packages/workspace-inspection"
   dependencies:
     "@spindle/local-git": "workspace:*"
+    tsx: "npm:4.23.16"
   languageName: unknown
   linkType: soft
 
