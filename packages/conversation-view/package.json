@@ -7,7 +7,7 @@
   "dependencies": {
     "@spindle/conversation": "workspace:*",
     "@spindle/ui-primitives": "workspace:*",
-    "lucide-react": "1.96.0",
+    "lucide-react": "1.97.0",
     "react": "19.3.1",
     "react-markdown": "10.1.0",
     "remark-gfm": "4.0.1"
